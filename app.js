@@ -374,7 +374,7 @@ function drawMolecule(){
    const lines=order>=2.5?3:order>=1.5?2:1;
    for(let k=0;k<lines;k++){const off=(k-(lines-1)/2)*5;x.strokeStyle='#8798aa';x.lineWidth=2.5;x.beginPath();x.moveTo(a.x+nx*off,a.y+ny*off);x.lineTo(z.x+nx*off,z.y+ny*off);x.stroke()}
   }
-  m.atoms.forEach((a,i)=>{const p=pos[i],rad=a.element==='H'?10:15;x.beginPath();x.arc(p.x,p.y,rad,x.fillStyle=atomPaint[a.element]||'#7c8da3';x.fill();x.strokeStyle=(i===selectedAtom)?'#e59b27':'#fff';x.lineWidth=(i===selectedAtom)?4:2;x.stroke();x.fillStyle=a.element==='H'?'#24364a':'#fff';x.font='bold 11px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(a.element,p.x,p.y)});
+  m.atoms.forEach((a,i)=>{const p=pos[i],rad=a.element==='H'?10:15;x.beginPath();x.arc(p.x,p.y,rad,0,Math.PI*2);x.fillStyle=atomPaint[a.element]||'#7c8da3';x.fill();x.strokeStyle=(i===selectedAtom)?'#e59b27':'#fff';x.lineWidth=(i===selectedAtom)?4:2;x.stroke();x.fillStyle=a.element==='H'?'#24364a':'#fff';x.font='bold 11px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(a.element,p.x,p.y)});
  }else{
   const sc=Math.min(w*.27,h*.32),cx=w/2,cy=h/2;
   m[4].forEach(([a,z])=>{x.strokeStyle='#9aa9ba';x.lineWidth=6;x.beginPath();x.moveTo(cx+m[3][a][1]*sc,cy+m[3][a][2]*sc);x.lineTo(cx+m[3][z][1]*sc,cy+m[3][z][2]*sc);x.stroke()});
