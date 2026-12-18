@@ -43,7 +43,7 @@ Le domaine spatial est fini et les bords sont fixés à zéro. Le choix « Infin
 
 Simulateur de vecteur d'état complexe avec jusqu'à 8 qubits dans l'interface :
 
-- Portes H, X, Y, Z, S et T.
+- Portes H, X, Y, Z, S, T, RX, RY et RZ (rotations paramétrées à π/2).
 - Portes contrôlées CNOT, CZ et SWAP.
 - Application des portes et calcul des amplitudes complexes.
 - Probabilités de mesure et échantillonnage Monte-Carlo (100 à 10 000 shots).
