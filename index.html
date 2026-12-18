@@ -21,20 +21,20 @@
       <a class="brand" href="#" aria-label="Aether Lab accueil"><span class="brand-mark">A<span>✦</span></span><span><strong>AETHER</strong><small>SCIENCE / LAB</small></span></a>
       <div class="side-label">EXPLORER</div>
       <nav class="navigation" aria-label="Navigation principale">
-        <button class="nav-item active" data-view="overview"><span>⌂</span>Vue générale</button>
-        <button class="nav-item" data-view="physics"><span>◉</span>Physique quantique</button>
-        <button class="nav-item" data-view="computing"><span>⌘</span>Informatique quantique</button>
-        <button class="nav-item" data-view="laboratory"><span>⌁</span>Laboratoire 3D</button><button class="nav-item" data-view="classical"><span>↗</span>Mécanique classique</button><button class="nav-item" data-view="matter"><span>⚛</span>Atomes & particules</button><button class="nav-item" data-view="light"><span>☼</span>Lumière & optique</button><button class="nav-item" data-view="chemistry"><span>⌬</span>Molécules & réactions</button>
+        <button class="nav-item active" data-view="overview" title="Vue générale" aria-label="Vue générale"><span>⌂</span>Vue générale</button>
+        <button class="nav-item" data-view="physics" title="Physique quantique" aria-label="Physique quantique"><span>◉</span>Physique quantique</button>
+        <button class="nav-item" data-view="computing" title="Informatique quantique" aria-label="Informatique quantique"><span>⌘</span>Informatique quantique</button>
+        <button class="nav-item" data-view="laboratory" title="Laboratoire 3D" aria-label="Laboratoire 3D"><span>⌁</span>Laboratoire 3D</button><button class="nav-item" data-view="classical" title="Mécanique classique" aria-label="Mécanique classique"><span>↗</span>Mécanique classique</button><button class="nav-item" data-view="matter" title="Atomes et particules" aria-label="Atomes et particules"><span>⚛</span>Atomes & particules</button><button class="nav-item" data-view="light" title="Lumière et optique" aria-label="Lumière et optique"><span>☼</span>Lumière & optique</button><button class="nav-item" data-view="chemistry" title="Molécules et réactions" aria-label="Molécules et réactions"><span>⌬</span>Molécules & réactions</button>
       </nav>
       <div class="side-label second-label">RESSOURCES</div>
       <nav class="navigation">
-        <button class="nav-item" data-view="theory"><span>▤</span>Concepts & théorie</button>
-        <button class="nav-item" data-view="about"><span>ⓘ</span>À propos du moteur</button>
+        <button class="nav-item" data-view="theory" title="Concepts et théorie" aria-label="Concepts et théorie"><span>▤</span>Concepts & théorie</button>
+        <button class="nav-item" data-view="about" title="À propos" aria-label="À propos"><span>ⓘ</span>À propos du moteur</button>
       </nav>
       <div class="sidebar-bottom">
         <div class="engine-status"><i></i><span>LABORATOIRE ACTIF</span><b>v0.3.0</b></div>
         <div class="sidebar-note">Simulation numérique classique<br>et quantique des systèmes physiques.</div>
-        <a class="github-link" href="https://github.com/RonGarok/Aether Lab" target="_blank" rel="noreferrer">⌁ &nbsp;SOURCE GITHUB ↗</a>
+        <a class="github-link" href="https://github.com/RonGarok/QuantumMotor" target="_blank" rel="noreferrer">⌁ &nbsp;SOURCE GITHUB ↗</a>
       </div>
     </aside>
 
@@ -51,7 +51,7 @@
           <p class="hero-copy">Un laboratoire interactif pour explorer la physique, la lumière, la matière et les transformations chimiques.</p>
           <div class="hero-actions"><button class="primary-btn" data-goto="physics">LANCER UNE EXPÉRIENCE <span>↗</span></button><button class="text-btn" data-goto="computing">Explorer les circuits <span>→</span></button></div>
           <div class="hero-orbit"><div class="orbit orbit-a"></div><div class="orbit orbit-b"></div><div class="orbit orbit-c"></div><div class="orbit-core">ψ</div><div class="orbit-particle p1"></div><div class="orbit-particle p2"></div><div class="orbit-particle p3"></div></div>
-          <div class="hero-index">QM / 001<br>EST. 2026</div>
+          <div class="hero-index">AL / 003<br>EST. 2026</div>
         </div>
         <div class="section-heading"><div><div class="eyebrow">MODULES DISPONIBLES</div><h2>Explorer les sciences</h2></div><span class="muted mono">7 DOMAINES SCIENTIFIQUES · BUILD 003</span></div>
         <div class="module-grid">
@@ -130,7 +130,7 @@
 <div class="panel"><div class="panel-head"><div><span class="panel-kicker">REACTION LIBRARY</span><h3>Réactions chimiques</h3></div><span class="live-tag">ATOM BALANCED</span></div><label class="field-label" for="reaction-select">Réaction</label><select class="field" id="reaction-select"></select><div class="reaction-equation" id="reaction-equation"></div><div class="reaction-flow" id="reaction-flow"></div><div class="panel-kicker matter-subhead">CONSERVATION DES ATOMES</div><div id="reaction-balance" class="balance-grid"></div><div class="density-output" id="reaction-explanation"></div></div></div>
 <div class="panel explanation"><div class="panel-kicker">TYPES DE LIAISONS</div><h3>Comment les atomes s'assemblent</h3><div class="bond-diagrams"><div><div class="bond-sketch">H — H</div><b>Covalente simple</b><p>Une paire d'électrons partagée.</p></div><div><div class="bond-sketch">O = O</div><b>Covalente double</b><p>Deux paires d'électrons partagées.</p></div><div><div class="bond-sketch">Na⁺ ··· Cl⁻</div><b>Ionique</b><p>Attraction entre ions opposés.</p></div></div><p>Une liaison réelle est décrite par la mécanique quantique, pas par des tiges rigides.</p></div></section><section class="view" id="view-about">
         <div class="page-heading"><div class="eyebrow">ABOUT / TECHNICAL NOTES</div><h1>Inside the <em>engine</em></h1><p>Aether Lab est un projet expérimental de simulation et de visualisation scientifique.</p></div>
-        <div class="panel about-panel"><div class="panel-kicker">VERSION 0.1.0 / FOUNDATION</div><h2>Classical computation.<br><em>Quantum mathematics.</em></h2><p>Le moteur s'exécute dans le navigateur. Les circuits sont simulés par vecteur d'état complexe ; la dynamique 1D utilise une méthode numérique de Crank–Nicolson ; les visualisations 3D sont rendues avec Three.js.</p><div class="about-warning"><strong>Limites physiques</strong><p>Une simulation classique n'est pas un processeur quantique. Le coût mémoire du simulateur de circuits croît exponentiellement avec le nombre de qubits (2ⁿ amplitudes). Le simulateur est limité à 8 qubits dans cette version pour conserver une interface fluide.</p></div><div class="tech-tags"><span>JAVASCRIPT</span><span>THREE.JS</span><span>STATE VECTOR</span><span>CRANK–NICOLSON</span><span>WEBGL</span></div><a class="outline-btn link-btn" href="https://github.com/RonGarok/Aether Lab" target="_blank" rel="noreferrer">VIEW SOURCE ON GITHUB ↗</a></div>
+        <div class="panel about-panel"><div class="panel-kicker">VERSION 0.3.0 / FOUNDATION</div><h2>Classical computation.<br><em>Quantum mathematics.</em></h2><p>Le moteur s'exécute dans le navigateur. Les circuits sont simulés par vecteur d'état complexe ; la dynamique 1D utilise une méthode numérique de Crank–Nicolson ; les visualisations 3D sont rendues avec Three.js.</p><div class="about-warning"><strong>Limites physiques</strong><p>Une simulation classique n'est pas un processeur quantique. Le coût mémoire du simulateur de circuits croît exponentiellement avec le nombre de qubits (2ⁿ amplitudes). Le simulateur est limité à 8 qubits dans cette version pour conserver une interface fluide.</p></div><div class="tech-tags"><span>JAVASCRIPT</span><span>THREE.JS</span><span>STATE VECTOR</span><span>CRANK–NICOLSON</span><span>WEBGL</span></div><a class="outline-btn link-btn" href="https://github.com/RonGarok/QuantumMotor" target="_blank" rel="noreferrer">VIEW SOURCE ON GITHUB ↗</a></div>
       </section>
       <footer class="footer"><span>AETHER LAB © 2026</span><span>BUILT FOR EXPLORATION <b>·</b> NOT A QUANTUM HARDWARE INTERFACE</span></footer>
     </main>
