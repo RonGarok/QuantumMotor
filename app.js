@@ -119,6 +119,23 @@ $('#wave-apply').onclick=()=>{wave.running=false;$('#wave-play').innerHTML='▶ 
 [['wave-width','width-value',v=>Number(v).toFixed(2)],['wave-momentum','momentum-value',v=>Number(v).toFixed(2)],['wave-speed','speed-value',v=>v+'×']].forEach(([id,out,fmt])=>$('#'+id).addEventListener('input',e=>$('#'+out).textContent=fmt(e.target.value)));
 $('#potential-type').addEventListener('change',()=>{renderWave()});
 
+
+/* Classical projectile: RK4 integration with quadratic air drag. */
+const projDefaults={speed:30,angle:45,gravity:9.81,mass:.2,drag:.47};
+function calcProjectile(){
+ const v0=+$('#proj-speed').value,a=+$('#proj-angle').value*Math.PI/180,g=+$('#proj-gravity').value,m=+$('#proj-mass').value,cd=+$('#proj-drag').value,dt=.005,k=.5*1.225*cd*.001/m;
+ const force=s=>{const v=Math.hypot(s.vx,s.vy);return {x:s.vx,y:s.vy,vx:-k*v*s.vx,vy:-g-k*v*s.vy}};
+ const plus=(s,d,t)=>({x:s.x+t*d.x,y:s.y+t*d.y,vx:s.vx+t*d.vx,vy:s.vy+t*d.vy});
+ let s={x:0,y:0,vx:v0*Math.cos(a),vy:v0*Math.sin(a)},prev=s,pts=[{x:0,y:0}],hmax=0,t=0;
+ while(s.y>=0&&t<120){prev={...s};const p=force(s),q=force(plus(s,p,dt/2)),r=force(plus(s,q,dt/2)),u=force(plus(s,r,dt));s={x:s.x+dt*(p.x+2*q.x+2*r.x+u.x)/6,y:s.y+dt*(p.y+2*q.y+2*r.y+u.y)/6,vx:s.vx+dt*(p.vx+2*q.vx+2*r.vx+u.vx)/6,vy:s.vy+dt*(p.vy+2*q.vy+2*r.vy+u.vy)/6};t+=dt;hmax=Math.max(hmax,s.y);pts.push({x:s.x,y:Math.max(0,s.y)});}
+ const f=prev.y/(prev.y-s.y||1),range=prev.x+(s.x-prev.x)*f,time=t-dt+dt*f,impact=Math.hypot(prev.vx+(s.vx-prev.vx)*f,prev.vy+(s.vy-prev.vy)*f);pts[pts.length-1]={x:range,y:0};return {pts,range,hmax,time,impact};
+}
+function drawProjectile(){const c=$('#projectile-canvas');if(!c)return;const b=c.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2),w=Math.max(300,b.width),h=Math.max(220,b.height);c.width=w*d;c.height=h*d;const x=c.getContext('2d');x.scale(d,d);const s=calcProjectile(),p={l:42,r:16,t:20,b:30},mx=Math.max(10,s.range*1.12),my=Math.max(5,s.hmax*1.25),sx=(w-p.l-p.r)/mx,sy=(h-p.t-p.b)/my;x.clearRect(0,0,w,h);x.strokeStyle='#24384a';x.fillStyle='#8497aa';x.font='10px monospace';for(let i=0;i<=5;i++){const xx=p.l+i*(w-p.l-p.r)/5,yy=h-p.b-i*(h-p.t-p.b)/5;x.beginPath();x.moveTo(xx,p.t);x.lineTo(xx,h-p.b);x.moveTo(p.l,yy);x.lineTo(w-p.r,yy);x.stroke();x.fillText((mx*i/5).toFixed(0)+'m',xx-9,h-8);if(i)x.fillText((my*i/5).toFixed(0),4,yy+3);}x.strokeStyle='#69e3e7';x.lineWidth=2.5;x.beginPath();s.pts.forEach((v,i)=>{const xx=p.l+v.x*sx,yy=h-p.b-v.y*sy;i?x.lineTo(xx,yy):x.moveTo(xx,yy)});x.stroke();$('#proj-range').textContent=s.range.toFixed(2)+' m';$('#proj-height').textContent=s.hmax.toFixed(2)+' m';$('#proj-time').textContent=s.time.toFixed(2)+' s';$('#proj-impact').textContent=s.impact.toFixed(2)+' m/s';}
+const projControls=[['proj-speed','proj-speed-value',v=>v+' m/s'],['proj-angle','proj-angle-value',v=>v+'°'],['proj-gravity','proj-gravity-value',v=>Number(v).toFixed(2)+' m/s²'],['proj-mass','proj-mass-value',v=>Number(v).toFixed(2)+' kg'],['proj-drag','proj-drag-value',v=>Number(v).toFixed(2)]];
+projControls.forEach(([id,out,fmt])=>$('#'+id).addEventListener('input',e=>{$('#'+out).textContent=fmt(e.target.value);drawProjectile()}));
+$('#projectile-reset').onclick=()=>{Object.entries(projDefaults).forEach(([k,v])=>$('#proj-'+k).value=v);projControls.forEach(([id,out,fmt])=>$('#'+out).textContent=fmt($('#'+id).value));drawProjectile()};
+window.addEventListener('resize',()=>{if(state.view==='classical')drawProjectile()});
+
 /* Three.js rendering */
 function makeScene(containerId){const el=$('#'+containerId);if(!el)return null;const scene=new THREE.Scene();const camera=new THREE.PerspectiveCamera(42,1,.1,100);let renderer;try{renderer=new THREE.WebGLRenderer({antialias:true,alpha:true})}catch(error){el.innerHTML='<div class="empty-circuit">WebGL indisponible : active l’accélération graphique pour utiliser la visualisation 3D.</div>';return null}renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(el.clientWidth,el.clientHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;el.append(renderer.domElement);scene.add(new THREE.AmbientLight(0x9bc7df,1.8));const light=new THREE.PointLight(0x66e4ed,35);light.position.set(3,5,5);scene.add(light);let frame;const resize=()=>{const w=el.clientWidth,h=el.clientHeight;if(!w||!h)return;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h)};const ro=new ResizeObserver(resize);ro.observe(el);return{el,scene,camera,renderer,resize,ro,render(){renderer.render(scene,camera)},dispose(){ro.disconnect();renderer.dispose();el.innerHTML=''}}}
 let wave3D=null,bloch3D=null;
