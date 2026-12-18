@@ -26,6 +26,58 @@ $('#circuit-reset').onclick=()=>{state.gates=[];renderCircuit();runCircuit()};
 $('#circuit-run').onclick=runCircuit;
 $('#circuit-measure').onclick=()=>drawMeasurements(state.circuitState||simulateCircuit());
 
+
+/* Advanced analysis: one-qubit reduced density matrix and phase damping. */
+function reducedDensity(vec,n,q,dephase=0){
+  let r00=c(0),r11=c(0),r01=c(0);const mask=1<<q;
+  for(let i=0;i<vec.length;i++){if(i&mask)continue;const j=i|mask;r00=add(r00,mul(vec[i],conj(vec[i])));r11=add(r11,mul(vec[j],conj(vec[j])));r01=add(r01,mul(vec[i],conj(vec[j])));}
+  r01=scale(r01,1-dephase);const r10=conj(r01);
+  const purity=r00.re*r00.re+r11.re*r11.re+2*abs2(r01),z=clamp(r00.re-r11.re,-1,1),x=2*r01.re,y=-2*r01.im;
+  const disc=Math.sqrt(Math.max(0,(r00.re-r11.re)**2+4*abs2(r01))),l1=clamp((1+disc)/2,0,1),l2=clamp((1-disc)/2,0,1);
+  const entropy=[l1,l2].reduce((s,v)=>s+(v>1e-14?-v*Math.log2(v):0),0);
+  return {r00,r01,r10,r11,purity,entropy,x,y,z};
+}
+function analyzeDensity(){
+  const vec=state.circuitState||simulateCircuit(),q=Number($('#analysis-qubit').value),p=Number($('#dephase-rate').value)/100,d=reducedDensity(vec,state.qubits,q,p);
+  const fmt=a=>a.re.toFixed(4)+(a.im<0?' − ':' + ')+Math.abs(a.im).toFixed(4)+'i';
+  $('#density-output').innerHTML='<div class="density-matrix"><div class="matrix-label">ρ =</div><div class="matrix-grid"><span>'+d.r00.re.toFixed(4)+'</span><span>'+fmt(d.r01)+'</span><span>'+fmt(d.r10)+'</span><span>'+d.r11.re.toFixed(4)+'</span></div></div><div class="density-metrics"><div><small>PURITY Tr(ρ²)</small><strong>'+d.purity.toFixed(5)+'</strong></div><div><small>VON NEUMANN ENTROPY</small><strong>'+d.entropy.toFixed(5)+' bit</strong></div><div><small>BLOCH x / y / z</small><strong>'+d.x.toFixed(3)+' / '+d.y.toFixed(3)+' / '+d.z.toFixed(3)+'</strong></div></div><div class="density-class">'+(d.purity>0.99999?'État réduit pur':d.purity<0.50001?'État fortement mélangé':'État réduit mixte')+'</div>';
+}
+$('#density-analyze').onclick=analyzeDensity;
+$('#analysis-qubit').addEventListener('change',analyzeDensity);
+$('#dephase-rate').addEventListener('input',e=>{$('#dephase-value').textContent=e.target.value+' %';analyzeDensity()});
+function loadPreset(kind){
+  if(kind==='bell'){state.qubits=Math.max(2,state.qubits);$('#qubit-count').value=String(state.qubits);state.gates=[{name:'H',q:0},{name:'CNOT',q:0,target:1}];}
+  if(kind==='ghz'){state.qubits=Math.max(3,state.qubits);$('#qubit-count').value=String(state.qubits);state.gates=[{name:'H',q:0},{name:'CNOT',q:0,target:1},{name:'CNOT',q:1,target:2}];}
+  if(kind==='plus')state.gates=Array.from({length:state.qubits},(_,q)=>({name:'H',q}));
+  if(kind==='zero')state.gates=[];
+  state.selectedQubit=0;state.circuitState=null;
+  $('#analysis-qubit').innerHTML=Array.from({length:state.qubits},(_,q)=>'<option value="'+q+'">q'+q+'</option>').join('');
+  renderCircuit();runCircuit();analyzeDensity();
+}
+$('#preset-bell').onclick=()=>loadPreset('bell');
+$('#preset-ghz').onclick=()=>loadPreset('ghz');
+$('#preset-plus').onclick=()=>loadPreset('plus');
+$('#preset-zero').onclick=()=>loadPreset('zero');
+$('#circuit-export').onclick=()=>{
+  const data={format:'QuantumMotorCircuit',version:1,qubits:state.qubits,gates:state.gates};
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;a.download='quantummotor-circuit.json';a.click();URL.revokeObjectURL(url);
+};
+$('#circuit-import-trigger').onclick=()=>$('#circuit-import-file').click();
+$('#circuit-import-file').addEventListener('change',async e=>{
+  const file=e.target.files?.[0];if(!file)return;
+  try{
+    const data=JSON.parse(await file.text());
+    if(data.format!=='QuantumMotorCircuit'||data.version!==1||!Number.isInteger(data.qubits)||data.qubits<1||data.qubits>8||!Array.isArray(data.gates)||data.gates.length>500)throw new Error('Format non reconnu.');
+    const allowed=['H','X','Y','Z','S','T','RX','RY','RZ','CNOT','CZ','SWAP'];
+    for(const g of data.gates){if(!allowed.includes(g.name)||!Number.isInteger(g.q)||g.q<0||g.q>=data.qubits)throw new Error('Porte ou qubit invalide.');if(['CNOT','CZ','SWAP'].includes(g.name)&&(!Number.isInteger(g.target)||g.target<0||g.target>=data.qubits||g.target===g.q))throw new Error('Cible de porte invalide.');}
+    state.qubits=data.qubits;$('#qubit-count').value=String(data.qubits);state.gates=data.gates.map(g=>({...g}));state.selectedQubit=0;
+    $('#analysis-qubit').innerHTML=Array.from({length:state.qubits},(_,q)=>'<option value="'+q+'">q'+q+'</option>').join('');
+    renderCircuit();runCircuit();analyzeDensity();
+  }catch(err){$('#circuit-results').textContent='Import impossible : '+err.message;}
+  e.target.value='';
+});
+
 /* Crank–Nicolson solver for the 1D time-dependent Schrödinger equation.
    Reduced units: hbar = m = 1. Complex tridiagonal Thomas algorithm. */
 const N=180,XMIN=-8,XMAX=8,DX=(XMAX-XMIN)/(N-1),DT=.003;
