@@ -4,7 +4,7 @@ const $ = (s, root=document) => root.querySelector(s);
 const $$ = (s, root=document) => [...root.querySelectorAll(s)];
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const state={view:'overview',bloch:{theta:0,phi:0},qubits:2,gates:[],selectedQubit:0,circuitState:null};
-function navigate(view){state.view=view;$$('.view').forEach(v=>v.classList.toggle('active',v.id==='view-'+view));$$('.nav-item').forEach(b=>b.classList.toggle('active',b.dataset.view===view));$('#crumb').textContent=view.toUpperCase();if(view==='laboratory')bloch3D?.resize();if(view==='physics')wave3D?.resize()}
+function navigate(view){state.view=view;$$('.view').forEach(v=>v.classList.toggle('active',v.id==='view-'+view));$$('.nav-item').forEach(b=>b.classList.toggle('active',b.dataset.view===view));$('#crumb').textContent=view.toUpperCase();if(view==='laboratory')bloch3D?.resize();if(view==='physics')wave3D?.resize();if(view==='classical')drawProjectile();if(view==='matter')drawAtom()}
 $$('[data-view]').forEach(b=>b.addEventListener('click',()=>navigate(b.dataset.view)));
 $$('[data-goto]').forEach(b=>b.addEventListener('click',()=>navigate(b.dataset.goto)));
 const c=(re=0,im=0)=>({re,im}), add=(a,b)=>c(a.re+b.re,a.im+b.im), sub=(a,b)=>c(a.re-b.re,a.im-b.im), mul=(a,b)=>c(a.re*b.re-a.im*b.im,a.re*b.im+a.im*b.re), scale=(a,k)=>c(a.re*k,a.im*k), conj=a=>c(a.re,-a.im), abs2=a=>a.re*a.re+a.im*a.im, phase=a=>Math.atan2(a.im,a.re), expi=t=>c(Math.cos(t),Math.sin(t));
@@ -162,5 +162,5 @@ $$('.preset').forEach(b=>b.addEventListener('click',()=>setBlochPreset(b.dataset
 function updateBlochSliders(){state.bloch.theta=Number($('#bloch-theta').value)*Math.PI/180;state.bloch.phi=Number($('#bloch-phi').value)*Math.PI/180;$('#bloch-theta-value').textContent=$('#bloch-theta').value+'°';$('#bloch-phi-value').textContent=$('#bloch-phi').value+'°';$$('.preset').forEach(b=>b.classList.remove('active'));updateBlochVector();bloch3D?.update()}
 $('#bloch-theta').addEventListener('input',updateBlochSliders);$('#bloch-phi').addEventListener('input',updateBlochSliders);
 function animate(){requestAnimationFrame(animate);if(wave.running){for(let i=0;i<Number($('#wave-speed').value);i++)solveWaveStep();renderWave();updateWaveMetrics()}}
-function init(){wave3D=setupWave3D();bloch3D=setupBloch3D();$('#renderer-status').textContent=wave3D&&bloch3D?'READY':'FALLBACK';renderCircuit();initWave();setBlochPreset('zero');animate()}
+function init(){wave3D=setupWave3D();bloch3D=setupBloch3D();$('#renderer-status').textContent=wave3D&&bloch3D?'READY':'FALLBACK';renderCircuit();initWave();setBlochPreset('zero');drawProjectile();drawAtom();showParticle();animate()}
 init();
