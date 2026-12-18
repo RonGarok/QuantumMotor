@@ -56,3 +56,128 @@
 /* Atomic shell diagram: clear Bohr-style layer view */
 .atom-stage{background:radial-gradient(ellipse at 38% 50%,#edf6fb,#f8fbfd 72%);border-color:#dce5ef}
 .atom-stage canvas{display:block}
+
+
+/* Aether Lab 0.3 — unified light interface and responsive display fixes */
+:root{color-scheme:light}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{overflow-x:hidden;background:var(--bg);color:var(--text)}
+button,select,input{max-width:100%}
+.main,.view,.panel,.module-card,.info-panel,.theory-card{min-width:0}
+.main{width:calc(100% - 238px);max-width:none;padding-left:clamp(16px,3vw,42px);padding-right:clamp(16px,3vw,42px)}
+.breadcrumb strong{color:#203650}
+.top-status{color:#60748b}
+.nav-item{color:#52657d;min-width:0}
+.nav-item:hover,.nav-item.active{background:#eaf4f8;color:#173b50}
+.nav-item.active span{color:var(--cyan)}
+.module-card:hover{background:#f7fbfd;color:var(--text)}
+.module-card p,.info-panel p,.theory-card p,.explanation p{color:#61738a}
+.status-row{border-color:#e4ebf2;color:#52657d}
+.canvas-wrap,.bloch-canvas,.physics-canvas,.diagram-canvas,.molecule-canvas{
+ background:#f7f9fc;border:1px solid #dce5ef;border-radius:7px;max-width:100%
+}
+.canvas-wrap,.bloch-canvas{background:radial-gradient(ellipse at 50% 70%,#edf5fa,#f7f9fc 70%)}
+.canvas-overlay{color:#52657d;background:linear-gradient(90deg,#f7f9fce8,transparent);border-radius:5px}
+.canvas-overlay span{color:var(--cyan)}
+.control-btn{background:#f7f9fc;border:1px solid #d5e0eb;color:#40566e}
+.control-btn:hover,.outline-btn:hover{background:#eaf4f8;border-color:var(--cyan);color:var(--cyan)}
+.field{background:#fff;border:1px solid #d5e0eb;color:#203650}
+.field:focus{border-color:var(--cyan);box-shadow:0 0 0 3px #087e9b18}
+.metric-grid div,.atom-facts div,.particle-facts div,.hadron-grid div,.interaction-grid div{
+ background:#f7f9fc;border:1px solid #e0e8f0;color:#40566e
+}
+.metric-grid small,.atom-facts small,.particle-facts small,.state-display small{color:#718096}
+.metric-grid strong,.atom-facts strong,.particle-facts strong{color:#087e9b}
+.equation,.density-output,.state-vector,.state-display,.preset{
+ background:#f7f9fc;border:1px solid #dce5ef;color:#30465d
+}
+.density-output{color:#40566e}
+.matrix-grid span,.density-metrics div{background:#f7f9fc;border:1px solid #dce5ef;color:#30465d}
+.matrix-grid span{color:#245d78}
+.density-metrics small{color:#718096}
+.density-metrics strong{color:#087e9b}
+.preset.active,.preset:hover{background:#eaf4f8;border-color:#087e9b}
+.gate-chip{background:#e8f4f8;border-color:#b9dbe5;color:#075e74}
+.circuit-toolbar button{background:#f7f9fc;border-color:#d5e0eb;color:#087e9b}
+.circuit-toolbar button:hover{background:#eaf4f8}
+.circuit-board,.measurement-chart{background:#f7f9fc;border-color:#dce5ef;color:#40566e}
+.about-warning{background:#fff9ed;color:#6b5634;border-left-color:#d99a36}
+.about-warning p{color:#78684f}
+.particle-symbol{background:#e8f4f8;border-color:#b9dbe5;color:#087e9b}
+.atom-stage{background:radial-gradient(ellipse at 38% 50%,#edf6fb,#f8fbfd 72%);border-color:#dce5ef}
+.reaction-equation{background:#f2f7fb;border-color:#dce5ef}
+.light-swatch{border-color:#d6e0e9}
+.footer{color:#718096}
+.sidebar{overflow-y:auto;overscroll-behavior:contain}
+.sidebar-bottom{margin-top:auto}
+button:disabled{opacity:.5;cursor:not-allowed}
+canvas{max-width:100%}
+.diagram-canvas{display:block;width:100%;height:220px;margin:12px 0}
+.molecule-canvas{display:block;width:100%;height:300px}
+.lens-layout{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(180px,1fr);gap:18px;align-items:center}
+.lens-layout>*{min-width:0}
+.science-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.science-grid>.explanation{grid-column:1/-1}
+.module-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.bottom-grid{grid-template-columns:minmax(0,1.3fr) minmax(260px,1fr)}
+.workspace-grid,.computing-layout,.lab-grid{align-items:start}
+.settings-panel,.circuit-settings,.state-controls{min-width:0}
+.circuit-toolbar{min-width:0;flex-wrap:wrap}
+#gate-palette{display:flex;flex-wrap:wrap;gap:6px}
+.circuit-board,.measurement-chart{max-width:100%;overflow-x:auto}
+.reaction-flow{min-width:0}
+.reaction-species{min-width:0}
+@media(max-width:1100px){
+ .main{width:calc(100% - 238px)}
+ .module-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .science-grid{grid-template-columns:1fr}
+ .science-grid>.explanation{grid-column:auto}
+ .lens-layout{grid-template-columns:1fr}
+}
+@media(max-width:760px){
+ .main{width:calc(100% - 62px);margin-left:62px;padding:0 14px}
+ .sidebar{width:62px;height:100dvh;padding:14px 7px;overflow-x:hidden}
+ .brand{padding:0 3px 22px}
+ .navigation{gap:5px}
+ .nav-item{width:100%;min-height:40px;padding:9px 0;justify-content:center;border-radius:6px}
+ .nav-item span{font-size:18px;line-height:1}
+ .nav-item.active{font-size:0}
+ .side-label,.second-label{height:8px;padding:0;margin:8px 0}
+ .sidebar-bottom{display:none}
+ .topbar{gap:8px}
+ .topbar-right{gap:6px}
+ .hero-orbit{right:-190px}
+ .hero h1{font-size:clamp(32px,7vw,45px);letter-spacing:-1.8px}
+ .module-grid,.bottom-grid,.workspace-grid,.computing-layout,.lab-grid,.matter-grid{grid-template-columns:minmax(0,1fr)}
+ .science-grid{grid-template-columns:minmax(0,1fr)}
+ .panel{padding:15px}
+ .advanced-controls{grid-template-columns:minmax(0,1fr)}
+ .lens-layout{grid-template-columns:minmax(0,1fr)}
+ .footer{align-items:flex-start}
+}
+@media(max-width:540px){
+ .main{padding:0 10px}
+ .topbar{height:54px}
+ .breadcrumb{gap:5px;font-size:8px}
+ .top-version,.top-divider{display:none}
+ .view{padding-top:24px}
+ .hero{min-height:320px;padding-top:26px}
+ .hero h1{font-size:34px}
+ .hero-copy{max-width:95%}
+ .section-heading{align-items:flex-start}
+ .module-grid{grid-template-columns:minmax(0,1fr)}
+ .module-card{min-height:155px}
+ .panel-head{align-items:flex-start;flex-wrap:wrap}
+ .inline-actions{width:100%}
+ .shot-control{width:100%;justify-content:flex-start}
+ .metric-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .atom-facts,.particle-facts{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .interaction-grid,.hadron-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .diagram-canvas{height:190px}
+ .molecule-canvas{height:250px}
+ .reaction-flow{grid-template-columns:1fr}
+ .reaction-arrow{transform:rotate(90deg);text-align:center}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}
+}
