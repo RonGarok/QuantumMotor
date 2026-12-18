@@ -130,7 +130,7 @@
 <div class="custom-molecule">
  <label class="field-label" for="smiles-input">Construire une molécule avec une notation SMILES</label>
  <div class="smiles-entry"><input class="field" id="smiles-input" type="text" value="CCO" placeholder="Ex. CCO, c1ccccc1, CC(=O)O" autocomplete="off" spellcheck="false"><button class="primary-btn" id="smiles-build" type="button">Construire</button></div>
- <p class="density-note">Exemples : <code>CCO</code> éthanol · <code>c1ccccc1</code> benzène · <code>CC(=O)O</code> acide acétique · <code>CCN</code> éthylamine.</p>
+ <p class="density-note">Exemples : <code>CCO</code> éthanol · <code>c1ccccc1</code> benzène · <code>CC(=O)O</code> acide acétique · <code>CCN</code> éthylamine. La formule brute seule ne suffit pas à définir une structure : plusieurs isomères peuvent partager la même formule. Le parseur couvre les SMILES courants, mais pas toutes les extensions spécialisées ni une géométrie 3D exacte.</p>
  <div id="smiles-status" class="density-output" role="status">Entre une notation SMILES puis clique sur Construire.</div>
 </div>
 <canvas id="molecule-canvas" class="molecule-canvas" aria-label="Schéma moléculaire"></canvas><div class="molecule-info"><h3 id="molecule-name">Eau</h3><div class="molecule-formula" id="molecule-formula">H₂O</div><p id="molecule-description"></p></div><div class="atom-facts" id="molecule-facts"></div><p class="density-note">Modèles pédagogiques, non à l'échelle ; les orbitales ne sont pas représentées.</p></div>
