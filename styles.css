@@ -219,3 +219,13 @@ canvas{max-width:100%}
  .diagram-canvas{height:205px}
  #lens-canvas{height:220px}
 }
+
+/* Custom SMILES molecular builder */
+.custom-molecule{margin:14px 0}
+.smiles-entry{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}
+.smiles-entry .field{min-width:0;font-family:'DM Mono',monospace}
+.smiles-entry .primary-btn{padding:10px 14px;white-space:nowrap}
+#smiles-status{margin-top:9px;font-size:12px;line-height:1.55}
+.custom-molecule .density-note{line-height:1.6;margin:8px 0}
+.custom-molecule code{font-family:'DM Mono',monospace;color:#087e9b}
+@media(max-width:520px){.smiles-entry{grid-template-columns:1fr}.smiles-entry .primary-btn{width:100%}}
