@@ -4,7 +4,7 @@ const $ = (s, root=document) => root.querySelector(s);
 const $$ = (s, root=document) => [...root.querySelectorAll(s)];
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const state={view:'overview',bloch:{theta:0,phi:0},qubits:2,gates:[],selectedQubit:0,circuitState:null};
-function navigate(view){state.view=view;$$('.view').forEach(v=>v.classList.toggle('active',v.id==='view-'+view));$$('.nav-item').forEach(b=>b.classList.toggle('active',b.dataset.view===view));$('#crumb').textContent=view.toUpperCase();if(view==='laboratory')bloch3D?.resize();if(view==='physics')wave3D?.resize();if(view==='classical')drawProjectile();if(view==='matter')drawAtom()}
+function navigate(view){state.view=view;$$('.view').forEach(v=>v.classList.toggle('active',v.id==='view-'+view));$$('.nav-item').forEach(b=>b.classList.toggle('active',b.dataset.view===view));$('#crumb').textContent=view.toUpperCase();if(view==='laboratory')bloch3D?.resize();if(view==='physics')wave3D?.resize();if(view==='classical'){drawProjectile();simulateOscillator();simulateOrbit();}if(view==='matter')drawAtom()}
 $$('[data-view]').forEach(b=>b.addEventListener('click',()=>navigate(b.dataset.view)));
 $$('[data-goto]').forEach(b=>b.addEventListener('click',()=>navigate(b.dataset.goto)));
 const c=(re=0,im=0)=>({re,im}), add=(a,b)=>c(a.re+b.re,a.im+b.im), sub=(a,b)=>c(a.re-b.re,a.im-b.im), mul=(a,b)=>c(a.re*b.re-a.im*b.im,a.re*b.im+a.im*b.re), scale=(a,k)=>c(a.re*k,a.im*k), conj=a=>c(a.re,-a.im), abs2=a=>a.re*a.re+a.im*a.im, phase=a=>Math.atan2(a.im,a.re), expi=t=>c(Math.cos(t),Math.sin(t));
@@ -151,6 +151,31 @@ particles.forEach((p,i)=>{const o=document.createElement('option');o.value=i;o.t
 function showParticle(){const p=particles[+$('#particle-select').value||0];$('#particle-symbol').textContent=p[0];$('#particle-name').textContent=p[1];$('#particle-family').textContent=p[2];$('#particle-facts').innerHTML=[['MASSE',p[3]],['CHARGE ÉLECTRIQUE',p[4]+' e'],['SPIN',p[5]],['INTERACTIONS',p[6]]].map(([a,b])=>'<div><small>'+a+'</small><strong>'+b+'</strong></div>').join('');}
 $('#particle-select').addEventListener('change',showParticle);
 
+
+/* Damped harmonic oscillator, integrated with fourth-order Runge-Kutta. */
+function simulateOscillator(){
+ const m=+$('#osc-mass').value,k=+$('#osc-k').value,c=+$('#osc-damping').value,dt=.01,total=12;
+ const deriv=s=>({x:s.v,v:-(c*s.v+k*s.x)/m}),plus=(s,d,t)=>({x:s.x+t*d.x,v:s.v+t*d.v});
+ let s={x:1.5,v:0},pts=[s],energy0=.5*m*s.v*s.v+.5*k*s.x*s.x;
+ for(let t=0;t<total;t+=dt){const a=deriv(s),b=deriv(plus(s,a,dt/2)),d=deriv(plus(s,b,dt/2)),e=deriv(plus(s,d,dt));s={x:s.x+dt*(a.x+2*b.x+2*d.x+e.x)/6,v:s.v+dt*(a.v+2*b.v+2*d.v+e.v)/6};if(Math.round(t/dt)%5===0)pts.push({...s});}
+ const cv=$('#oscillator-canvas'),box=cv.getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,2),w=Math.max(300,box.width),h=Math.max(220,box.height);cv.width=w*dpr;cv.height=h*dpr;const ctx=cv.getContext('2d');ctx.scale(dpr,dpr);ctx.clearRect(0,0,w,h);ctx.strokeStyle='#24384a';ctx.fillStyle='#8497aa';ctx.font='10px monospace';for(let i=0;i<=4;i++){const y=20+i*(h-50)/4;ctx.beginPath();ctx.moveTo(36,y);ctx.lineTo(w-12,y);ctx.stroke();}ctx.strokeStyle='#69e3e7';ctx.lineWidth=2;ctx.beginPath();pts.forEach((p,i)=>{const x=36+i*(w-48)/(pts.length-1),y=h/2-p.x*(h*.27/1.5);i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.stroke();$('#osc-period').textContent=(2*Math.PI*Math.sqrt(m/k)).toFixed(3)+' s';$('#osc-energy').textContent=energy0.toFixed(3)+' J';
+}
+const oscControls=[['osc-mass','osc-mass-value',v=>Number(v).toFixed(1)+' kg'],['osc-k','osc-k-value',v=>v+' N/m'],['osc-damping','osc-damping-value',v=>Number(v).toFixed(2)]];
+oscControls.forEach(([id,out,fmt])=>$('#'+id).addEventListener('input',e=>{$('#'+out).textContent=fmt(e.target.value);simulateOscillator()}));
+$('#osc-run').onclick=simulateOscillator;
+
+/* Two-body orbital motion using velocity-Verlet in kilometres and seconds. */
+function simulateOrbit(){
+ const r0=+$('#orbit-radius').value,v0=+$('#orbit-speed').value,mu=+$('#orbit-mu').value,dt=5;
+ let x=r0,y=0,vx=0,vy=v0,ax=-mu/(r0*r0),ay=0,pts=[{x,y}],maxR=r0;
+ for(let i=0;i<3600;i++){const nx=x+vx*dt+.5*ax*dt*dt,ny=y+vy*dt+.5*ay*dt*dt,rr=Math.hypot(nx,ny);if(rr<6378||rr>1e7)break;const nax=-mu*nx/(rr*rr*rr),nay=-mu*ny/(rr*rr*rr);vx+=.5*(ax+nax)*dt;vy+=.5*(ay+nay)*dt;x=nx;y=ny;ax=nax;ay=nay;maxR=Math.max(maxR,rr);if(i%3===0)pts.push({x,y});}
+ const radius=Math.hypot(x,y),speed=Math.hypot(vx,vy),energy=.5*speed*speed-mu/radius,cv=$('#orbit-canvas'),box=cv.getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,2),w=Math.max(300,box.width),h=Math.max(220,box.height);cv.width=w*dpr;cv.height=h*dpr;const ctx=cv.getContext('2d');ctx.scale(dpr,dpr);ctx.clearRect(0,0,w,h);const scale=Math.min((w-50)/(2*maxR*1.08),(h-50)/(2*maxR*1.08)),cx=w/2,cy=h/2;ctx.strokeStyle='#24384a';ctx.beginPath();ctx.arc(cx,cy,6378*scale,0,Math.PI*2);ctx.stroke();ctx.fillStyle='#aa8bff';ctx.beginPath();ctx.arc(cx,cy,Math.max(4,6378*scale),0,Math.PI*2);ctx.fill();ctx.strokeStyle='#69e3e7';ctx.lineWidth=2;ctx.beginPath();pts.forEach((p,i)=>{const px=cx+p.x*scale,py=cy-p.y*scale;i?ctx.lineTo(px,py):ctx.moveTo(px,py)});ctx.stroke();$('#orbit-altitude').textContent=(radius-6378).toFixed(1)+' km';$('#orbit-energy').textContent=energy.toFixed(3)+' km²/s² · '+(energy<0?'BOUND':'UNBOUND');
+}
+const orbitControls=[['orbit-radius','orbit-radius-value',v=>v+' km'],['orbit-speed','orbit-speed-value',v=>Number(v).toFixed(1)+' km/s'],['orbit-mu','orbit-mu-value',v=>Number(v).toFixed(0)+' km³/s²']];
+orbitControls.forEach(([id,out,fmt])=>$('#'+id).addEventListener('input',e=>{$('#'+out).textContent=fmt(e.target.value);simulateOrbit()}));
+$('#orbit-run').onclick=simulateOrbit;
+window.addEventListener('resize',()=>{if(state.view==='classical'){simulateOscillator();simulateOrbit()}});
+
 /* Three.js rendering */
 function makeScene(containerId){const el=$('#'+containerId);if(!el)return null;const scene=new THREE.Scene();const camera=new THREE.PerspectiveCamera(42,1,.1,100);let renderer;try{renderer=new THREE.WebGLRenderer({antialias:true,alpha:true})}catch(error){el.innerHTML='<div class="empty-circuit">WebGL indisponible : active l’accélération graphique pour utiliser la visualisation 3D.</div>';return null}renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(el.clientWidth,el.clientHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;el.append(renderer.domElement);scene.add(new THREE.AmbientLight(0x9bc7df,1.8));const light=new THREE.PointLight(0x66e4ed,35);light.position.set(3,5,5);scene.add(light);let frame;const resize=()=>{const w=el.clientWidth,h=el.clientHeight;if(!w||!h)return;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h)};const ro=new ResizeObserver(resize);ro.observe(el);return{el,scene,camera,renderer,resize,ro,render(){renderer.render(scene,camera)},dispose(){ro.disconnect();renderer.dispose();el.innerHTML=''}}}
 let wave3D=null,bloch3D=null;
@@ -162,5 +187,5 @@ $$('.preset').forEach(b=>b.addEventListener('click',()=>setBlochPreset(b.dataset
 function updateBlochSliders(){state.bloch.theta=Number($('#bloch-theta').value)*Math.PI/180;state.bloch.phi=Number($('#bloch-phi').value)*Math.PI/180;$('#bloch-theta-value').textContent=$('#bloch-theta').value+'°';$('#bloch-phi-value').textContent=$('#bloch-phi').value+'°';$$('.preset').forEach(b=>b.classList.remove('active'));updateBlochVector();bloch3D?.update()}
 $('#bloch-theta').addEventListener('input',updateBlochSliders);$('#bloch-phi').addEventListener('input',updateBlochSliders);
 function animate(){requestAnimationFrame(animate);if(wave.running){for(let i=0;i<Number($('#wave-speed').value);i++)solveWaveStep();renderWave();updateWaveMetrics()}}
-function init(){wave3D=setupWave3D();bloch3D=setupBloch3D();$('#renderer-status').textContent=wave3D&&bloch3D?'READY':'FALLBACK';renderCircuit();initWave();setBlochPreset('zero');drawProjectile();drawAtom();showParticle();animate()}
+function init(){wave3D=setupWave3D();bloch3D=setupBloch3D();$('#renderer-status').textContent=wave3D&&bloch3D?'READY':'FALLBACK';renderCircuit();initWave();setBlochPreset('zero');drawProjectile();simulateOscillator();simulateOrbit();drawAtom();showParticle();animate()}
 init();
