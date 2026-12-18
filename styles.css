@@ -28,3 +28,7 @@
 .interaction-grid p{font-size:9px;line-height:1.6;color:#8495a9;margin:0}
 @media(max-width:900px){.matter-grid{grid-template-columns:1fr}.interaction-grid{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:600px){.physics-canvas{height:260px}.interaction-grid{grid-template-columns:1fr}.hadron-grid{grid-template-columns:1fr}.atom-facts,.particle-facts{grid-template-columns:1fr}}
+
+.oscillator-grid,.orbit-grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(220px,.8fr);gap:15px;align-items:start}
+.osc-controls{min-width:0}.osc-controls .range-field{margin:12px 0}
+@media(max-width:850px){.oscillator-grid,.orbit-grid{grid-template-columns:1fr}}
