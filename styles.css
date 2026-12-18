@@ -38,3 +38,17 @@
 @media(max-width:900px){.science-grid{grid-template-columns:1fr}.lens-layout{grid-template-columns:1fr}}
 @media(max-width:760px){.sidebar{inset:0 0 auto;width:100%;height:auto;padding:8px 12px;display:block;border-right:0;border-bottom:1px solid var(--line);box-shadow:0 4px 18px #223d5a12}.brand{padding:0 4px 8px;gap:8px}.brand-mark{width:30px;height:30px;font-size:19px}.brand strong{font-size:10px}.brand small{font-size:7px}.side-label,.sidebar-bottom,.second-label{display:none}.navigation{display:flex;gap:5px;overflow-x:auto;padding:0 0 4px;scrollbar-width:thin}.nav-item{flex:0 0 auto;white-space:nowrap;padding:8px 10px;font-size:10px;gap:6px}.nav-item span{font-size:13px;width:auto}.main{margin:0;padding:104px 14px 0}.topbar{height:45px}.view{padding-top:22px}.hero{min-height:340px}.hero-orbit{right:-170px;opacity:.22}.module-grid{grid-template-columns:1fr 1fr}.module-card{min-height:175px;padding:17px}.page-heading h1{font-size:34px}}
 @media(max-width:540px){.module-grid,.bottom-grid,.theory-grid,.bond-diagrams{grid-template-columns:1fr}.module-card{min-height:150px}.balance-grid{grid-template-columns:repeat(2,1fr)}.reaction-flow{grid-template-columns:1fr}.reaction-arrow{transform:rotate(90deg);text-align:center}.hero h1{font-size:39px}.topbar-right{gap:5px}.top-status{display:none}}
+
+/* Final contrast and canvas polish */
+.canvas-wrap,.bloch-canvas,.circuit-board,.measurement-chart{background-color:#f7f9fc}
+.canvas-wrap,.bloch-canvas{border-radius:8px}
+.canvas-overlay{color:#60748b}
+.canvas-overlay span{color:#087e9b}
+.topbar{border-color:#dce5ef}
+.panel-head{border-color:#e4ebf2}
+.field-label{color:#52657d}
+.range-field>div{color:#52657d}
+.metric-grid small,.state-display small{color:#718096}
+.status-row{border-color:#e4ebf2}
+.info-panel p,.theory-card p,.explanation p{color:#61738a}
+.nav-item:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #087e9b;outline-offset:2px}
