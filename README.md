@@ -1,0 +1,95 @@
+# QuantumMotor
+
+**QuantumMotor** est un laboratoire web interactif de physique et d'informatique quantiques. Il fonctionne directement dans un navigateur moderne, sans serveur applicatif.
+
+> Les calculs sont des simulations numériques exécutées sur un ordinateur classique. QuantumMotor ne pilote pas de matériel quantique réel.
+
+## Démarrer
+
+Le projet est statique :
+
+1. Ouvrir `index.html` dans un navigateur moderne, ou servir le dossier avec un serveur HTTP local.
+2. Une connexion Internet est nécessaire pour charger Three.js depuis jsDelivr et les polices Google Fonts.
+3. Pour publier avec GitHub Pages : **Settings → Pages → Deploy from a branch → main / root**.
+
+Un serveur local simple peut être lancé avec :
+
+```bash
+python -m http.server 8000
+```
+
+Puis ouvrir http://localhost:8000.
+
+## Modules
+
+### Physique quantique
+
+Le simulateur résout l'équation de Schrödinger dépendante du temps en une dimension :
+
+```
+i ℏ ∂ψ/∂t = [−ℏ²/(2m) ∂²/∂x² + V(x)] ψ
+```
+
+- Unités réduites : ℏ = m = 1.
+- Discrétisation spatiale uniforme et intégration temporelle Crank–Nicolson.
+- Résolution du système tridiagonal complexe par l'algorithme de Thomas.
+- Paquet gaussien, état fondamental et premier état excité (préparations initiales).
+- Potentiels libre, harmonique, barrière, puits fini approché et double puits.
+- Visualisation 3D de la densité de probabilité, avec coloration liée à la phase.
+
+Le domaine spatial est fini et les bords sont fixés à zéro. Le choix « Infinite well » est donc une approximation numérique par potentiel extérieur élevé, pas une condition de Dirichlet analytique exacte sur un intervalle.
+
+### Informatique quantique
+
+Simulateur de vecteur d'état complexe avec jusqu'à 8 qubits dans l'interface :
+
+- Portes H, X, Y, Z, S et T.
+- Portes contrôlées CNOT, CZ et SWAP.
+- Application des portes et calcul des amplitudes complexes.
+- Probabilités de mesure et échantillonnage Monte-Carlo (100 à 10 000 shots).
+- Circuit modifiable : cliquer sur un fil pour choisir le qubit, ajouter une porte via la palette, cliquer sur une porte pour la retirer.
+
+Convention : le qubit q0 correspond au bit de poids faible de l'index du vecteur d'état. Les portes à deux qubits utilisent le qubit suivant comme cible.
+
+### Laboratoire 3D
+
+- Sphère de Bloch interactive (rotation souris, zoom molette).
+- États |0⟩, |1⟩, |+⟩, |−⟩, |+i⟩ et |−i⟩.
+- Réglage des angles polaire θ et azimutale φ.
+- Vecteur d'état et coordonnées calculés depuis les amplitudes.
+
+## Architecture
+
+| Fichier | Rôle |
+|---|---|
+| `index.html` | Structure et vues de l'application |
+| `styles.css` | Design responsive et thème sombre |
+| `app.js` | Calculs quantiques, intégrateur physique, UI et rendu Three.js |
+
+Technologies : JavaScript ES modules, Three.js, WebGL, HTML et CSS.
+
+## Limites et précision
+
+- La simulation de vecteur d'état utilise une mémoire en O(2ⁿ) et un coût de calcul exponentiel selon le nombre de qubits.
+- Les circuits sont idéaux : pas encore de bruit, de décohérence, de mitigation d'erreur ni de modèle matériel.
+- Le simulateur physique est un modèle 1D non relativiste, à une seule particule, sans spin.
+- La visualisation 3D est une représentation graphique des données calculées ; elle n'est pas une image littérale d'une particule.
+- Les résultats numériques dépendent de la discrétisation et des paramètres choisis. Ils ne remplacent pas une validation scientifique indépendante.
+
+## Feuille de route
+
+- [x] Interface laboratoire responsive
+- [x] Évolution 1D de Schrödinger (Crank–Nicolson)
+- [x] Simulateur de circuits à vecteur d'état
+- [x] Mesures et histogrammes de résultats
+- [x] Sphère de Bloch 3D
+- [ ] Tests numériques automatisés (conservation de norme, matrices unitaires, états de Bell)
+- [ ] États mixtes et matrice densité
+- [ ] Modèles de bruit et décohérence
+- [ ] Algorithmes quantiques guidés
+- [ ] Potentiels 2D et visualisation de fonctions d'onde avancées
+- [ ] Export / import de circuits
+
+## Licence
+
+Aucune licence open source n'est déclarée pour le moment. Tous droits réservés par défaut tant qu'une licence n'est pas ajoutée au dépôt.
