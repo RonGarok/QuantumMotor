@@ -144,12 +144,16 @@ const orbitals=[[1,0],[2,0],[2,1],[3,0],[3,1],[4,0],[3,2],[4,1],[5,0],[4,2],[5,1
 function shellCounts(e){const a=Array(7).fill(0);let n=e;for(const [s,l] of orbitals){const k=Math.min(n,2*(2*l+1));a[s-1]+=k;n-=k;if(n<=0)break;}return a.filter((v,i,b)=>v||b.slice(i+1).some(Boolean));}
 function drawAtom(){
  const z=+$('#element-select').value+1,charge=+$('#ion-charge').value,e=Math.max(0,z-charge),shells=shellCounts(e),canvas=$('#atom-canvas');
- if(!canvas||!canvas.getBoundingClientRect().width)return;
- const rect=canvas.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2),w=Math.max(250,rect.width),h=250;
- canvas.width=w*d;canvas.height=h*d;
+ if(!canvas)return;
+ const rect=canvas.getBoundingClientRect();
+ if(!rect.width||!rect.height)return;
+ const d=Math.min(window.devicePixelRatio||1,2),w=Math.max(1,rect.width),h=Math.max(1,rect.height);
+ canvas.width=Math.round(w*d);canvas.height=Math.round(h*d);
  const ctx=canvas.getContext('2d');ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,w,h);
- const names=['K','L','M','N','O','P','Q'],cx=Math.min(w*.36,115),cy=h/2,maxR=Math.min(w*.29,82),step=maxR/Math.max(shells.length,1);
- // Chaque cercle représente une couche principale n ; les points sont les électrons.
+ const names=['K','L','M','N','O','P','Q'];
+ const compact=w<360,cx=compact?w*.34:w*.29,cy=h*.5;
+ const maxR=Math.max(28,Math.min(w*(compact?.24:.23),h*.39));
+ const step=maxR/Math.max(shells.length,1);
  shells.forEach((count,i)=>{
    const radius=step*(i+1);
    ctx.beginPath();ctx.arc(cx,cy,radius,0,Math.PI*2);
@@ -157,25 +161,24 @@ function drawAtom(){
    const phase=-Math.PI/2+i*.23;
    for(let k=0;k<count;k++){
      const angle=phase+2*Math.PI*k/count,ex=cx+radius*Math.cos(angle),ey=cy+radius*Math.sin(angle);
-     ctx.beginPath();ctx.arc(ex,ey,3.8,0,Math.PI*2);
+     ctx.beginPath();ctx.arc(ex,ey,Math.max(2.4,Math.min(3.8,w/100)),0,Math.PI*2);
      ctx.fillStyle='#087e9b';ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=1;ctx.stroke();
    }
  });
- const nucleusR=Math.max(15,Math.min(23,9+Math.sqrt(z)*1.25));
+ const nucleusR=Math.max(13,Math.min(22,9+Math.sqrt(z)*1.15));
  ctx.beginPath();ctx.arc(cx,cy,nucleusR,0,Math.PI*2);ctx.fillStyle='#7857bd';ctx.fill();
  ctx.fillStyle='#fff';ctx.font='bold 12px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(atomicSymbols[z-1],cx,cy);
- // Légende latérale : nom de la couche et nombre d'électrons qu'elle contient.
- const lx=Math.min(cx+maxR+14,w-96);
- ctx.textAlign='left';ctx.textBaseline='middle';
- ctx.fillStyle='#52657d';ctx.font='bold 12px sans-serif';
- ctx.fillText('COUCHES',lx,24);
+ const lx=compact?Math.min(cx+maxR+8,w-75):Math.max(cx+maxR+18,w*.59);
+ ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillStyle='#52657d';ctx.font='bold 11px sans-serif';
+ ctx.fillText('COUCHES',lx,Math.max(15,cy-shells.length*12.5-18));
  shells.forEach((count,i)=>{
-   const yy=51+i*25;
-   ctx.fillStyle='#087e9b';ctx.beginPath();ctx.arc(lx+4,yy,3.2,0,Math.PI*2);ctx.fill();
-   ctx.fillStyle='#203650';ctx.font='bold 11px sans-serif';ctx.fillText(names[i]||('n='+ (i+1)),lx+13,yy);
-   ctx.fillStyle='#52657d';ctx.font='11px sans-serif';ctx.fillText(count+' e⁻',lx+43,yy);
+   const yy=cy+(i-(shells.length-1)/2)*25;
+   ctx.fillStyle='#087e9b';ctx.beginPath();ctx.arc(lx+3,yy,3,0,Math.PI*2);ctx.fill();
+   ctx.fillStyle='#203650';ctx.font='bold 11px sans-serif';ctx.fillText(names[i]||('n='+(i+1)),lx+11,yy);
+   ctx.fillStyle='#52657d';ctx.font='11px sans-serif';ctx.fillText(count+' e⁻',lx+40,yy);
  });
- ctx.fillStyle='#718096';ctx.font='9px sans-serif';ctx.fillText('Noyau : '+z+' p⁺',lx,Math.min(h-13,55+shells.length*25));
+ ctx.fillStyle='#718096';ctx.font='9px sans-serif';
+ ctx.fillText('Noyau : '+z+' p⁺',lx,Math.min(h-10,cy+shells.length*12.5+25));
  const name=commonNames[z-1]||('Élément '+z);
  $('#atom-facts').innerHTML='<div><small>NUMÉRO ATOMIQUE Z</small><strong>'+z+'</strong></div><div><small>PROTONS DANS LE NOYAU</small><strong>'+z+'</strong></div><div><small>ÉLECTRONS</small><strong>'+e+'</strong></div><div><small>RÉPARTITION PAR COUCHE (K → Q)</small><strong>'+shells.join(' · ')+'</strong></div><div><small>ÉLÉMENT</small><strong>'+name+' ('+atomicSymbols[z-1]+')</strong></div>';
  $('#ion-result').textContent=(charge===0?'Atome neutre':'Ion')+' : '+z+' protons, '+e+' électrons, charge '+(charge>0?'+':'')+charge+'. Les points bleus représentent les électrons sur les couches K, L, M…';
@@ -232,7 +235,36 @@ const LIGHT_C=299792458,LIGHT_H=6.62607015e-34,EV_J=1.602176634e-19;
 function waveColor(w){let r=0,g=0,b=0;if(w<440){r=(440-w)/60;b=1}else if(w<490){g=(w-440)/50;b=1}else if(w<510){g=1;b=(510-w)/20}else if(w<580){r=(w-510)/70;g=1}else if(w<645){r=1;g=(645-w)/65}else r=1;const f=w<420?.3+.7*(w-380)/40:w>700?.3+.7*(750-w)/50:1;return [r,g,b].map(v=>Math.round(255*Math.pow(clamp(v*f,0,1),.8)));}
 function updateLight(){const w=+$('#light-wavelength').value,f=LIGHT_C/(w*1e-9),e=LIGHT_H*f/EV_J;$('#light-wavelength-value').textContent=w+' nm';$('#light-frequency').textContent=(f/1e12).toFixed(2)+' THz';$('#light-energy').textContent=e.toFixed(3)+' eV';const rgb=waveColor(w),hex='#'+rgb.map(v=>v.toString(16).padStart(2,'0')).join('').toUpperCase();$('#light-swatch').style.background='rgb('+rgb.join(',')+')';$('#light-hex').textContent=hex;$('#light-color-name').textContent=w<450?'Violet':w<495?'Bleu':w<570?'Vert':w<590?'Jaune':w<620?'Orange':'Rouge';const cv=$('#spectrum-canvas'),b=cv.getBoundingClientRect();if(!b.width)return;const d=Math.min(devicePixelRatio||1,2),x=cv.getContext('2d');cv.width=b.width*d;cv.height=b.height*d;x.setTransform(d,0,0,d,0,0);const gr=x.createLinearGradient(10,0,b.width-10,0);for(let n=380;n<=750;n+=10)gr.addColorStop((n-380)/370,'rgb('+waveColor(n).join(',')+')');x.fillStyle=gr;x.fillRect(10,30,b.width-20,40);const px=10+(w-380)/370*(b.width-20);x.strokeStyle='#243b50';x.lineWidth=2;x.beginPath();x.moveTo(px,20);x.lineTo(px,82);x.stroke();x.fillStyle='#52657d';x.font='11px sans-serif';x.fillText('380 nm',10,100);x.fillText('750 nm',b.width-60,100);}
 function drawRefraction(){const cv=$('#refraction-canvas'),b=cv.getBoundingClientRect();if(!b.width)return;const d=Math.min(devicePixelRatio||1,2),w=b.width,h=b.height,x=cv.getContext('2d');cv.width=w*d;cv.height=h*d;x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,w,h);const a=+$('incident-angle').value*Math.PI/180,n=+$('refractive-index').value,t=Math.asin(Math.min(1,Math.sin(a)/n)),valid=Math.sin(a)/n<=1,cx=w/2,cy=h*.48,L=Math.min(w*.37,130);x.fillStyle='#e7f2fa';x.fillRect(0,cy,w,h-cy);x.strokeStyle='#8296aa';x.beginPath();x.moveTo(0,cy);x.lineTo(w,cy);x.moveTo(cx,8);x.lineTo(cx,h-8);x.stroke();const ray=(ang,sign,col)=>{x.strokeStyle=col;x.lineWidth=3;x.beginPath();x.moveTo(cx-sign*L*Math.sin(ang),cy-L*Math.cos(ang));x.lineTo(cx,cy);x.stroke()};ray(a,-1,'#d58a32');x.strokeStyle='#2685bd';x.lineWidth=3;x.beginPath();x.moveTo(cx,cy);if(valid)x.lineTo(cx+L*Math.sin(t),cy+L*Math.cos(t));else x.lineTo(cx+L*Math.sin(a),cy-L*Math.cos(a));x.stroke();x.fillStyle='#435970';x.font='11px sans-serif';x.fillText('Air · n₁ = 1,00',10,18);x.fillText('Milieu 2 · n₂ = '+n.toFixed(2),10,h-10);$('#incident-angle-value').textContent=Math.round(a*180/Math.PI)+'°';$('#refractive-index-value').textContent=n.toFixed(2);$('#refracted-angle').textContent=valid?(t*180/Math.PI).toFixed(2)+'°':'—';$('#reflection-state').textContent=valid?'Réfraction':'Réflexion totale';}
-function drawLens(){const cv=$('#lens-canvas'),b=cv.getBoundingClientRect();if(!b.width)return;const d=Math.min(devicePixelRatio||1,2),w=b.width,h=b.height,x=cv.getContext('2d');cv.width=w*d;cv.height=h*d;x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,w,h);const p=+$('lens-object').value,f=+$('lens-focal').value,q=1/(1/f-1/p),mag=-q/p,cx=w/2,cy=h*.55,sc=Math.min(w*.4/Math.max(p,Math.abs(q),2*f),3);x.strokeStyle='#8092a7';x.beginPath();x.moveTo(8,cy);x.lineTo(w-8,cy);x.stroke();x.strokeStyle='#2488bd';x.lineWidth=4;x.beginPath();x.moveTo(cx,cy-65);x.quadraticCurveTo(cx+15,cy,cx,cy+65);x.quadraticCurveTo(cx-15,cy,cx,cy-65);x.stroke();x.fillStyle='#52657d';x.font='11px sans-serif';x.fillText('F',cx-f*sc,cy+15);x.fillText('F′',cx+f*sc,cy+15);const ox=cx-p*sc,ix=cx+q*sc,oh=42,ih=oh*mag;x.strokeStyle='#d58a32';x.lineWidth=2;x.beginPath();x.moveTo(ox,cy);x.lineTo(ox,cy-oh);x.lineTo(cx,cy);x.stroke();x.strokeStyle='#2685bd';x.beginPath();x.moveTo(cx,cy);x.lineTo(ix,cy-ih);x.stroke();$('#lens-object-value').textContent=p+' cm';$('#lens-focal-value').textContent=f+' cm';$('#lens-image').textContent=Number.isFinite(q)?q.toFixed(2)+' cm':'∞';$('#lens-magnification').textContent=Number.isFinite(mag)?mag.toFixed(2):'—';}
+function drawLens(){
+ const cv=$('#lens-canvas'),b=cv.getBoundingClientRect();if(!b.width||!b.height)return;
+ const d=Math.min(window.devicePixelRatio||1,2),w=b.width,h=b.height;
+ cv.width=Math.round(w*d);cv.height=Math.round(h*d);
+ const x=cv.getContext('2d');x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,w,h);
+ const p=+$('lens-object').value,f=+$('lens-focal').value,den=1/f-1/p;
+ const atFocus=Math.abs(den)<1e-8,q=atFocus?Infinity:1/den,mag=atFocus?Infinity:-q/p;
+ const cx=w/2,cy=h*.57,usable=Math.max(20,w*.43);
+ const extent=atFocus?Math.max(p,2*f):Math.max(p,Math.abs(q),2*f);
+ const sc=Math.min(usable/extent,2.8),axisY=cy;
+ x.strokeStyle='#a5b4c5';x.lineWidth=1;x.beginPath();x.moveTo(8,axisY);x.lineTo(w-8,axisY);x.stroke();
+ x.strokeStyle='#2488bd';x.lineWidth=4;x.beginPath();x.moveTo(cx,axisY-55);x.quadraticCurveTo(cx+15,axisY,cx,axisY+55);x.quadraticCurveTo(cx-15,axisY,cx,axisY-55);x.stroke();
+ x.fillStyle='#52657d';x.font='11px sans-serif';x.textAlign='center';
+ x.fillText('F',cx-f*sc,axisY+15);x.fillText('F′',cx+f*sc,axisY+15);
+ const ox=cx-p*sc,oh=Math.min(42,h*.22);
+ x.strokeStyle='#d58a32';x.lineWidth=2;x.beginPath();x.moveTo(ox,axisY);x.lineTo(ox,axisY-oh);x.lineTo(cx,axisY);x.stroke();
+ if(atFocus){
+   x.save();x.setLineDash([5,4]);x.strokeStyle='#2685bd';x.lineWidth=2;
+   for(const dy of [-oh*.55,0,oh*.55]){x.beginPath();x.moveTo(cx,axisY+dy);x.lineTo(w-10,axisY+dy);x.stroke();}
+   x.restore();x.fillStyle='#52657d';x.textAlign='center';x.fillText('Image à l’infini',w*.76,Math.max(15,axisY-12));
+ }else{
+   const ix=cx+q*sc,ih=Math.max(-h*.36,Math.min(h*.36,oh*mag));
+   x.strokeStyle='#2685bd';x.lineWidth=2;x.beginPath();x.moveTo(ix,axisY);x.lineTo(ix,axisY-ih);x.stroke();
+   x.beginPath();x.arc(ix,axisY-ih,3,0,Math.PI*2);x.fillStyle='#2685bd';x.fill();
+ }
+ x.textAlign='left';x.fillStyle='#52657d';x.font='10px sans-serif';x.fillText('Objet',Math.max(4,ox-17),Math.max(12,axisY-oh-8));
+ $('#lens-object-value').textContent=p+' cm';$('#lens-focal-value').textContent=f+' cm';
+ $('#lens-image').textContent=atFocus?'∞':q.toFixed(2)+' cm';
+ $('#lens-magnification').textContent=atFocus?'∞':mag.toFixed(2);
+}
 [['light-wavelength',updateLight],['incident-angle',drawRefraction],['refractive-index',drawRefraction],['lens-object',drawLens],['lens-focal',drawLens]].forEach(([id,fn])=>$('#'+id).addEventListener('input',fn));
 const mols=[
 ['Eau','H₂O','Molécule coudée ; angle H–O–H proche de 104,5°.',[['O',0,0],['H',-1,-.7],['H',1,-.7]],[[0,1],[0,2]],['3 atomes','2 liaisons covalentes','Géométrie coudée']],
@@ -256,7 +288,8 @@ const rxns=[
 ];
 function drawReaction(){const r=rxns[+$('#reaction-select').value||0];$('#reaction-equation').textContent=r[1];const flow=a=>a.map(([f,n])=>'<span class="reaction-species"><b>'+f+'</b><small>× '+n+'</small></span>').join('');$('#reaction-flow').innerHTML='<div><small>RÉACTIFS</small><section>'+flow(r[2])+'</section></div><div class="reaction-arrow">→</div><div><small>PRODUITS</small><section>'+flow(r[3])+'</section></div>';$('#reaction-balance').innerHTML=Object.entries(r[4]).map(([el,v])=>'<div><small>'+el+'</small><strong>'+v[0]+' → '+v[1]+'</strong><em>CONSERVÉ</em></div>').join('');$('#reaction-explanation').textContent=r[5];}
 rxns.forEach((r,i)=>{const o=document.createElement('option');o.value=i;o.textContent=r[0];$('#reaction-select').append(o)});$('#reaction-select').addEventListener('change',drawReaction);
-function redrawNewViews(){if(state.view==='light'){updateLight();drawRefraction();drawLens()}if(state.view==='chemistry')drawMolecule()}
+function redrawNewViews(){if(state.view==='matter')drawAtom();if(state.view==='light'){updateLight();drawRefraction();drawLens()}if(state.view==='chemistry')drawMolecule()}
+window.addEventListener('orientationchange',()=>requestAnimationFrame(redrawNewViews));
 window.addEventListener('resize',redrawNewViews);
 
 
