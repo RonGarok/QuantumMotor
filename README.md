@@ -47,6 +47,11 @@ Simulateur de vecteur d'état complexe avec jusqu'à 8 qubits dans l'interface :
 - Portes contrôlées CNOT, CZ et SWAP.
 - Application des portes et calcul des amplitudes complexes.
 - Probabilités de mesure et échantillonnage Monte-Carlo (100 à 10 000 shots).
+- Circuits prédéfinis Bell, GHZ et superposition.
+- Analyse de matrice densité réduite, pureté, entropie de von Neumann et vecteur de Bloch réduit.
+- Déphasage simplifié appliqué à la cohérence du qubit réduit.
+- Démonstration de Grover à 2 qubits avec oracle et diffusion.
+- Import / export JSON des circuits.
 - Circuit modifiable : cliquer sur un fil pour choisir le qubit, ajouter une porte via la palette, cliquer sur une porte pour la retirer.
 
 Convention : le qubit q0 correspond au bit de poids faible de l'index du vecteur d'état. Les portes à deux qubits utilisent le qubit suivant comme cible.
@@ -90,7 +95,7 @@ Technologies : JavaScript ES modules, Three.js, WebGL, HTML et CSS.
 - [x] Démonstration guidée de Grover à 2 qubits
 - [ ] Bibliothèque d’algorithmes quantiques supplémentaires
 - [ ] Potentiels 2D et visualisation de fonctions d'onde avancées
-- [ ] Export / import de circuits
+- [x] Export / import JSON de circuits
 
 ## Licence
 
