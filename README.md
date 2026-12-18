@@ -87,7 +87,8 @@ Technologies : JavaScript ES modules, Three.js, WebGL, HTML et CSS.
 - [x] Matrice densité réduite d’un qubit et indicateurs de mélange
 - [ ] États mixtes complets et simulation générale de matrices densité
 - [ ] Modèles de bruit et décohérence
-- [ ] Algorithmes quantiques guidés
+- [x] Démonstration guidée de Grover à 2 qubits
+- [ ] Bibliothèque d’algorithmes quantiques supplémentaires
 - [ ] Potentiels 2D et visualisation de fonctions d'onde avancées
 - [ ] Export / import de circuits
 
