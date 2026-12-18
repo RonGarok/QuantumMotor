@@ -298,19 +298,20 @@ const atomPaint={H:'#f8fafc',C:'#52657d',N:'#347bd0',O:'#df5962',Na:'#8b5bd4',Cl
 let activeMolecule=null;
 const elementSubscript=n=>String(n).replace(/\d/g,d=>'₀₁₂₃₄₅₆₇₈₉'[+d]);
 function parseSmiles(smiles){
- const atoms=[],bonds=[],rings=new Map(),branches=[],validElements=new Set('H B C N O F P S Cl Br I Na K Li Mg Ca Fe Cu Zn Si Al'.split(' '));
+ const atoms=[],bonds=[],rings=new Map(),branches=[],validElements=new Set('H He Li Be B C N O F Ne Na Mg Al Si P S Cl Ar K Ca Sc Ti V Cr Mn Fe Co Ni Cu Zn Ga Ge As Se Br Kr Rb Sr Y Zr Nb Mo Tc Ru Rh Pd Ag Cd In Sn Sb Te I Xe Cs Ba La Ce Pr Nd Pm Sm Eu Gd Tb Dy Ho Er Tm Yb Lu Hf Ta W Re Os Ir Pt Au Hg Tl Pb Bi Po At Rn Fr Ra Ac Th Pa U Np Pu Am Cm Bk Cf Es Fm Md No Lr Rf Db Sg Bh Hs Mt Ds Rg Cn Nh Fl Mc Lv Ts Og'.split(' '));
  let current=null,pendingBond=null;
  const addBond=(a,b,order=1,aromatic=false)=>{if(a===b)throw Error('Une liaison ne peut pas relier un atome à lui-même.');bonds.push({a,b,order,aromatic})};
  for(let i=0;i<smiles.length;){
   const ch=smiles[i];
   if(/\s/.test(ch)){i++;continue}
+  if(ch==='.') {if(pendingBond!==null)throw Error('Liaison inattendue avant un séparateur de fragments.');current=null;i++;continue}
   if(ch==='('){if(current===null)throw Error('Parenthèse ouvrante sans atome précédent.');branches.push(current);i++;continue}
   if(ch===')'){if(!branches.length)throw Error('Parenthèse fermante sans ouverture.');current=branches.pop();i++;continue}
   if(ch==='-'||ch==='='||ch==='#'||ch===':'||ch==='/'||ch==='\\'){pendingBond=ch==='#'?3:ch==='='?2:ch===':'?1.5:1;i++;continue}
   if(/\d/.test(ch)||ch==='%'){
    let key;if(ch==='%'){const m=smiles.slice(i+1).match(/^\d{2}/);if(!m)throw Error('Une fermeture de cycle avec % doit être suivie de deux chiffres.');key=m[0];i+=3}else{key=ch;i++}
    if(current===null)throw Error('Indice de cycle sans atome.');
-   if(rings.has(key)){const r=rings.get(key);addBond(current,r.atom,pendingBond??r.order??1,atoms[current].aromatic&&atoms[r.atom].aromatic);rings.delete(key)}
+   if(rings.has(key)){const r=rings.get(key);addBond(current,r.atom,pendingBond??r.order??(atoms[current].aromatic&&atoms[r.atom].aromatic?1.5:1),atoms[current].aromatic&&atoms[r.atom].aromatic);rings.delete(key)}
    else rings.set(key,{atom:current,order:pendingBond});
    pendingBond=null;continue;
   }
@@ -346,8 +347,8 @@ function parseSmiles(smiles){
  atoms.forEach((a,i)=>{const max=valence[a.element]??0;const implicit=a.bracket?0:Math.max(0,Math.round(max-bondValence[i]));a.hydrogens=a.explicitH+implicit});
  const formulaCounts={};for(const a of atoms){formulaCounts[a.element]=(formulaCounts[a.element]||0)+1;if(a.hydrogens)formulaCounts.H=(formulaCounts.H||0)+a.hydrogens}
  const ordered=Object.keys(formulaCounts).sort((a,b)=>a==='C'?-1:b==='C'?1:a==='H'?-1:b==='H'?1:a.localeCompare(b));
- const formula=ordered.map(e=>e+(formulaCounts[e]>1?elementSubscript(formulaCounts[e]):'')).join('');
- return {atoms,bonds,formula,counts:formulaCounts};
+ const formula=ordered.map(e=>e+(formulaCounts[e]>1?elementSubscript(formulaCounts[e]):'')).join(''),charge=atoms.reduce((sum,a)=>sum+a.charge,0);
+ return {atoms,bonds,formula,counts:formulaCounts,charge};
 }
 function layoutMolecule(m,w,h){
  const n=m.atoms.length,cx=w/2,cy=h/2,scale=Math.min(w*.38,h*.38,125),pos=m.atoms.map((a,i)=>({x:cx+Math.cos(i*2.399963)*scale*(.35+.65*Math.sqrt(n)),y:cy+Math.sin(i*2.399963)*scale*(.35+.65*Math.sqrt(n))}));
@@ -384,7 +385,7 @@ function drawMolecule(){
 }
 function buildCustomMolecule(){
  const input=$('#smiles-input').value.trim(),status=$('#smiles-status');
- try{const parsed=parseSmiles(input);activeMolecule={...parsed,name:'Molécule personnalisée'};$('#molecule-select').value='';status.textContent='Structure interprétée : '+parsed.atoms.length+' atomes, '+parsed.bonds.length+' liaisons. Formule estimée : '+parsed.formula+'.';status.style.color='#16845c';drawMolecule()}
+ try{const parsed=parseSmiles(input);activeMolecule={...parsed,name:'Molécule personnalisée'};$('#molecule-select').value='';status.textContent='Structure interprétée : '+parsed.atoms.length+' atomes, '+parsed.bonds.length+' liaisons. Formule estimée : '+parsed.formula+(parsed.charge?(parsed.charge>0?' · charge +':' · charge ')+parsed.charge:'')+'.';status.style.color='#16845c';drawMolecule()}
  catch(error){status.textContent='Notation non interprétable : '+error.message;status.style.color='#b54747'}
 }
 mols.forEach((m,i)=>{const o=document.createElement('option');o.value=i;o.textContent=m[0]+' — '+m[1];$('#molecule-select').append(o)});
