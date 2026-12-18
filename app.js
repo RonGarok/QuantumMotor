@@ -295,8 +295,102 @@ const mols=[
 ['Chlorure de sodium','NaCl','Composé ionique en réseau cristallin, non une molécule isolée.',[['Na',-.7,0],['Cl',.7,0]],[[0,1]],['Composé ionique','Na⁺ et Cl⁻','Réseau cristallin']]
 ];
 const atomPaint={H:'#f8fafc',C:'#52657d',N:'#347bd0',O:'#df5962',Na:'#8b5bd4',Cl:'#35a66b'};
-function drawMolecule(){const cv=$('#molecule-canvas'),b=cv.getBoundingClientRect();if(!b.width)return;const m=mols[+$('#molecule-select').value||0],d=Math.min(devicePixelRatio||1,2),w=b.width,h=b.height,x=cv.getContext('2d');cv.width=w*d;cv.height=h*d;x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,w,h);const sc=Math.min(w*.27,h*.32),cx=w/2,cy=h/2;x.lineCap='round';m[4].forEach(([a,z])=>{x.strokeStyle='#9aa9ba';x.lineWidth=6;x.beginPath();x.moveTo(cx+m[3][a][1]*sc,cy+m[3][a][2]*sc);x.lineTo(cx+m[3][z][1]*sc,cy+m[3][z][2]*sc);x.stroke()});m[3].forEach(([el,px,py])=>{const xx=cx+px*sc,yy=cy+py*sc,rad=el==='H'?13:19;x.beginPath();x.arc(xx,yy,rad,0,Math.PI*2);x.fillStyle=atomPaint[el]||'#7c8da3';x.fill();x.strokeStyle='#fff';x.lineWidth=2;x.stroke();x.fillStyle=el==='H'?'#24364a':'#fff';x.font='bold 12px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(el,xx,yy)});$('#molecule-name').textContent=m[0];$('#molecule-formula').textContent=m[1];$('#molecule-description').textContent=m[2];$('#molecule-facts').innerHTML=m[5].map((v,i)=>'<div><small>PROPRIÉTÉ '+(i+1)+'</small><strong>'+v+'</strong></div>').join('');}
-mols.forEach((m,i)=>{const o=document.createElement('option');o.value=i;o.textContent=m[0]+' — '+m[1];$('#molecule-select').append(o)});$('#molecule-select').addEventListener('change',drawMolecule);
+let activeMolecule=null;
+const elementSubscript=n=>String(n).replace(/\d/g,d=>'₀₁₂₃₄₅₆₇₈₉'[+d]);
+function parseSmiles(smiles){
+ const atoms=[],bonds=[],rings=new Map(),branches=[],validElements=new Set('H B C N O F P S Cl Br I Na K Li Mg Ca Fe Cu Zn Si Al'.split(' '));
+ let current=null,pendingBond=null;
+ const addBond=(a,b,order=1,aromatic=false)=>{if(a===b)throw Error('Une liaison ne peut pas relier un atome à lui-même.');bonds.push({a,b,order,aromatic})};
+ for(let i=0;i<smiles.length;){
+  const ch=smiles[i];
+  if(/\s/.test(ch)){i++;continue}
+  if(ch==='('){if(current===null)throw Error('Parenthèse ouvrante sans atome précédent.');branches.push(current);i++;continue}
+  if(ch===')'){if(!branches.length)throw Error('Parenthèse fermante sans ouverture.');current=branches.pop();i++;continue}
+  if(ch==='-'||ch==='='||ch==='#'||ch===':'||ch==='/'||ch==='\\'){pendingBond=ch==='#'?3:ch==='='?2:ch===':'?1.5:1;i++;continue}
+  if(/\d/.test(ch)||ch==='%'){
+   let key;if(ch==='%'){const m=smiles.slice(i+1).match(/^\d{2}/);if(!m)throw Error('Une fermeture de cycle avec % doit être suivie de deux chiffres.');key=m[0];i+=3}else{key=ch;i++}
+   if(current===null)throw Error('Indice de cycle sans atome.');
+   if(rings.has(key)){const r=rings.get(key);addBond(current,r.atom,pendingBond??r.order??1,atoms[current].aromatic&&atoms[r.atom].aromatic);rings.delete(key)}
+   else rings.set(key,{atom:current,order:pendingBond});
+   pendingBond=null;continue;
+  }
+  let atom=null,bracket=false;
+  if(ch==='['){
+   const close=smiles.indexOf(']',i+1);if(close<0)throw Error('Atome entre crochets non fermé.');
+   const raw=smiles.slice(i+1,close),m=raw.match(/^(?:\d+)?([A-Z][a-z]?|[bcnops])(?:H(\d*)?)?/);
+   if(!m)throw Error('Atome entre crochets non reconnu : ['+raw+'].');
+   const symbol=m[1],aromatic=symbol===symbol.toLowerCase(),element=aromatic?symbol.toUpperCase():symbol;
+   if(!validElements.has(element))throw Error('Élément non pris en charge : '+element+'.');
+   const hMatch=raw.match(/H(\d*)/),chargeMatch=raw.match(/([+-])(\d*)/);
+   atom={element,aromatic,bracket:true,explicitH:hMatch?(hMatch[1]?+hMatch[1]:1):0,charge:chargeMatch?(chargeMatch[1]==='+'?1:-1)*(chargeMatch[2]?+chargeMatch[2]:1):0};
+   i=close+1;
+  }else{
+   const two=smiles.slice(i,i+2),one=ch;
+   const symbol=['Cl','Br','Si','Na','Li','Mg','Ca','Fe','Cu','Zn','Al'].includes(two)?two:one;
+   const aromatic=symbol===symbol.toLowerCase(),element=aromatic?symbol.toUpperCase():symbol;
+   if(!validElements.has(element))throw Error('Symbole ou caractère non pris en charge près de « '+smiles.slice(i,i+8)+' ».');
+   atom={element,aromatic,bracket:false,explicitH:0,charge:0};i+=symbol.length;
+  }
+  const index=atoms.length;atoms.push(atom);
+  if(current!==null)addBond(current,index,pendingBond??(atoms[current].aromatic&&atom.aromatic?1.5:1),atoms[current].aromatic&&atom.aromatic);
+  current=index;pendingBond=null;
+ }
+ if(branches.length)throw Error('Il manque une parenthèse fermante.');
+ if(rings.size)throw Error('Un ou plusieurs cycles ne sont pas refermés.');
+ if(pendingBond!==null)throw Error('La notation se termine par une liaison incomplète.');
+ if(!atoms.length)throw Error('Entre une notation SMILES.');
+ if(atoms.length>120)throw Error('Limite de 120 atomes pour conserver une visualisation fluide.');
+ const valence={H:1,B:3,C:4,N:3,O:2,F:1,P:3,S:2,Cl:1,Br:1,I:1,Na:1,K:1,Li:1,Mg:2,Ca:2,Fe:2,Cu:2,Zn:2,Si:4,Al:3};
+ const degree=atoms.map(()=>0),bondValence=atoms.map(()=>0);
+ for(const b of bonds){degree[b.a]++;degree[b.b]++;bondValence[b.a]+=b.order;bondValence[b.b]+=b.order}
+ atoms.forEach((a,i)=>{const max=valence[a.element]??0;const implicit=a.bracket?0:Math.max(0,Math.round(max-bondValence[i]));a.hydrogens=a.explicitH+implicit});
+ const formulaCounts={};for(const a of atoms){formulaCounts[a.element]=(formulaCounts[a.element]||0)+1;if(a.hydrogens)formulaCounts.H=(formulaCounts.H||0)+a.hydrogens}
+ const ordered=Object.keys(formulaCounts).sort((a,b)=>a==='C'?-1:b==='C'?1:a==='H'?-1:b==='H'?1:a.localeCompare(b));
+ const formula=ordered.map(e=>e+(formulaCounts[e]>1?elementSubscript(formulaCounts[e]):'')).join('');
+ return {atoms,bonds,formula,counts:formulaCounts};
+}
+function layoutMolecule(m,w,h){
+ const n=m.atoms.length,cx=w/2,cy=h/2,scale=Math.min(w*.38,h*.38,125),pos=m.atoms.map((a,i)=>({x:cx+Math.cos(i*2.399963)*scale*(.35+.65*Math.sqrt(n)),y:cy+Math.sin(i*2.399963)*scale*(.35+.65*Math.sqrt(n))}));
+ const iterations=180;
+ for(let step=0;step<iterations;step++){
+  const force=pos.map(()=>({x:0,y:0}));
+  for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){let dx=pos[i].x-pos[j].x,dy=pos[i].y-pos[j].y,dist=Math.max(1,Math.hypot(dx,dy)),f=900/(dist*dist);force[i].x+=dx/dist*f;force[i].y+=dy/dist*f;force[j].x-=dx/dist*f;force[j].y-=dy/dist*f}
+  for(const b of m.bonds){let dx=pos[b.b].x-pos[b.a].x,dy=pos[b.b].y-pos[b.a].y,dist=Math.max(1,Math.hypot(dx,dy)),f=(dist-52)*.025;force[b.a].x+=dx/dist*f;force[b.a].y+=dy/dist*f;force[b.b].x-=dx/dist*f;force[b.b].y-=dy/dist*f}
+  const cooling=1-step/iterations;
+  for(let i=0;i<n;i++){pos[i].x=clamp(pos[i].x+force[i].x*cooling,-w,w*2);pos[i].y=clamp(pos[i].y+force[i].y*cooling,-h,h*2)}
+ }
+ const minX=Math.min(...pos.map(p=>p.x)),maxX=Math.max(...pos.map(p=>p.x)),minY=Math.min(...pos.map(p=>p.y)),maxY=Math.max(...pos.map(p=>p.y));
+ const fit=Math.min((w-70)/Math.max(1,maxX-minX),(h-70)/Math.max(1,maxY-minY),1.5),ox=w/2-(minX+maxX)/2*fit,oy=h/2-(minY+maxY)/2*fit;
+ return pos.map(p=>({x:p.x*fit+ox,y:p.y*fit+oy}));
+}
+function drawMolecule(){
+ const cv=$('#molecule-canvas'),b=cv.getBoundingClientRect();if(!b.width)return;
+ const m=activeMolecule||mols[+$('#molecule-select').value||0],d=Math.min(devicePixelRatio||1,2),w=b.width,h=b.height,x=cv.getContext('2d');
+ cv.width=w*d;cv.height=h*d;x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,w,h);
+ if(m.atoms&&m.bonds){
+  const pos=layoutMolecule(m,w,h);x.lineCap='round';
+  for(const bond of m.bonds){const a=pos[bond.a],z=pos[bond.b],dx=z.x-a.x,dy=z.y-a.y,len=Math.max(1,Math.hypot(dx,dy)),nx=-dy/len,ny=dx/len,order=bond.order;
+   const lines=order>=2.5?3:order>=1.5?2:1;
+   for(let k=0;k<lines;k++){const off=(k-(lines-1)/2)*5;x.strokeStyle='#8798aa';x.lineWidth=2.5;x.beginPath();x.moveTo(a.x+nx*off,a.y+ny*off);x.lineTo(z.x+nx*off,z.y+ny*off);x.stroke()}
+  }
+  m.atoms.forEach((a,i)=>{const p=pos[i],rad=a.element==='H'?10:15;x.beginPath();x.arc(p.x,p.y,rad,0,Math.PI*2);x.fillStyle=atomPaint[a.element]||'#7c8da3';x.fill();x.strokeStyle='#fff';x.lineWidth=2;x.stroke();x.fillStyle=a.element==='H'?'#24364a':'#fff';x.font='bold 11px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(a.element,p.x,p.y)});
+ }else{
+  const sc=Math.min(w*.27,h*.32),cx=w/2,cy=h/2;
+  m[4].forEach(([a,z])=>{x.strokeStyle='#9aa9ba';x.lineWidth=6;x.beginPath();x.moveTo(cx+m[3][a][1]*sc,cy+m[3][a][2]*sc);x.lineTo(cx+m[3][z][1]*sc,cy+m[3][z][2]*sc);x.stroke()});
+  m[3].forEach(([el,px,py])=>{const xx=cx+px*sc,yy=cy+py*sc,rad=el==='H'?13:19;x.beginPath();x.arc(xx,yy,rad,0,Math.PI*2);x.fillStyle=atomPaint[el]||'#7c8da3';x.fill();x.strokeStyle='#fff';x.lineWidth=2;x.stroke();x.fillStyle=el==='H'?'#24364a':'#fff';x.font='bold 12px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(el,xx,yy)});
+ }
+ if(activeMolecule){$('#molecule-name').textContent=activeMolecule.name||'Molécule personnalisée';$('#molecule-formula').textContent=activeMolecule.formula;$('#molecule-description').textContent='Structure issue de la notation SMILES. La disposition est une projection 2D schématique, pas une géométrie 3D optimisée.';$('#molecule-facts').innerHTML='<div><small>ATOMES</small><strong>'+activeMolecule.atoms.length+'</strong></div><div><small>LIAISONS</small><strong>'+activeMolecule.bonds.length+'</strong></div><div><small>FORMULE CALCULÉE</small><strong>'+activeMolecule.formula+'</strong></div>'}
+ else{$('#molecule-name').textContent=m[0];$('#molecule-formula').textContent=m[1];$('#molecule-description').textContent=m[2];$('#molecule-facts').innerHTML=m[5].map((v,i)=>'<div><small>PROPRIÉTÉ '+(i+1)+'</small><strong>'+v+'</strong></div>').join('')}
+}
+function buildCustomMolecule(){
+ const input=$('#smiles-input').value.trim(),status=$('#smiles-status');
+ try{const parsed=parseSmiles(input);activeMolecule={...parsed,name:'Molécule personnalisée'};$('#molecule-select').value='';status.textContent='Structure interprétée : '+parsed.atoms.length+' atomes, '+parsed.bonds.length+' liaisons. Formule estimée : '+parsed.formula+'.';status.style.color='#16845c';drawMolecule()}
+ catch(error){status.textContent='Notation non interprétable : '+error.message;status.style.color='#b54747'}
+}
+mols.forEach((m,i)=>{const o=document.createElement('option');o.value=i;o.textContent=m[0]+' — '+m[1];$('#molecule-select').append(o)});
+$('#molecule-select').addEventListener('change',()=>{activeMolecule=null;$('#smiles-status').textContent='Molécule prédéfinie sélectionnée.';drawMolecule()});
+$('#smiles-build').addEventListener('click',buildCustomMolecule);
+$('#smiles-input').addEventListener('keydown',e=>{if(e.key==='Enter')buildCustomMolecule()});
 const rxns=[
 ['Formation de l’eau','2 H₂ + O₂ → 2 H₂O',[['H₂',2],['O₂',1]],[['H₂O',2]],{H:[4,4],O:[2,2]},'Le dihydrogène et le dioxygène forment de l’eau. Les atomes sont conservés.'],
 ['Combustion du méthane','CH₄ + 2 O₂ → CO₂ + 2 H₂O',[['CH₄',1],['O₂',2]],[['CO₂',1],['H₂O',2]],{C:[1,1],H:[4,4],O:[4,4]},'Combustion complète idéale du méthane.'],
