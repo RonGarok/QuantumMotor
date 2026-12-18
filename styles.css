@@ -229,3 +229,10 @@ canvas{max-width:100%}
 .custom-molecule .density-note{line-height:1.6;margin:8px 0}
 .custom-molecule code{font-family:'DM Mono',monospace;color:#087e9b}
 @media(max-width:520px){.smiles-entry{grid-template-columns:1fr}.smiles-entry .primary-btn{width:100%}}
+
+/* Manual atom-by-atom molecule editor */
+.atom-builder-controls{display:grid;grid-template-columns:minmax(100px,1fr) auto;gap:8px;margin:9px 0;align-items:center}
+.atom-builder-controls .field{min-width:0}
+.atom-builder-controls button{white-space:nowrap;padding:9px 12px}
+#molecule-canvas{cursor:crosshair;touch-action:manipulation}
+@media(max-width:600px){.atom-builder-controls{grid-template-columns:1fr 1fr}.atom-builder-controls button{width:100%;font-size:10px;padding:9px 6px}}
