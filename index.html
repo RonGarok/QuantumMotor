@@ -3,9 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#080b12">
-  <meta name="description" content="QuantumMotor — laboratoire interactif de physique classique, quantique et des particules.">
-  <title>QuantumMotor — Physics Laboratory</title>
+  <meta name="theme-color" content="#f4f7fb">
+  <meta name="description" content="Aether Lab — laboratoire interactif de physique, lumière, matière et chimie.">
+  <title>Aether Lab — Interactive Science</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -18,16 +18,13 @@
 <body>
   <div class="app-shell">
     <aside class="sidebar">
-      <a class="brand" href="#" aria-label="QuantumMotor accueil">
-        <span class="brand-mark">Q<span>·</span></span>
-        <span><strong>QUANTUM</strong><small>MOTOR / LAB</small></span>
-      </a>
-      <div class="side-label">WORKSPACE</div>
+      <a class="brand" href="#" aria-label="Aether Lab accueil"><span class="brand-mark">A<span>✦</span></span><span><strong>AETHER</strong><small>SCIENCE / LAB</small></span></a>
+      <div class="side-label">EXPLORER</div>
       <nav class="navigation" aria-label="Navigation principale">
         <button class="nav-item active" data-view="overview"><span>⌂</span>Vue générale</button>
         <button class="nav-item" data-view="physics"><span>◉</span>Physique quantique</button>
         <button class="nav-item" data-view="computing"><span>⌘</span>Informatique quantique</button>
-        <button class="nav-item" data-view="laboratory"><span>⌁</span>Laboratoire 3D</button><button class="nav-item" data-view="classical"><span>↗</span>Mécanique classique</button><button class="nav-item" data-view="matter"><span>⚛</span>Atomes & particules</button>
+        <button class="nav-item" data-view="laboratory"><span>⌁</span>Laboratoire 3D</button><button class="nav-item" data-view="classical"><span>↗</span>Mécanique classique</button><button class="nav-item" data-view="matter"><span>⚛</span>Atomes & particules</button><button class="nav-item" data-view="light"><span>☼</span>Lumière & optique</button><button class="nav-item" data-view="chemistry"><span>⌬</span>Molécules & réactions</button>
       </nav>
       <div class="side-label second-label">RESSOURCES</div>
       <nav class="navigation">
@@ -35,33 +32,33 @@
         <button class="nav-item" data-view="about"><span>ⓘ</span>À propos du moteur</button>
       </nav>
       <div class="sidebar-bottom">
-        <div class="engine-status"><i></i><span>MOTEUR ACTIF</span><b>v0.2.0</b></div>
+        <div class="engine-status"><i></i><span>LABORATOIRE ACTIF</span><b>v0.3.0</b></div>
         <div class="sidebar-note">Simulation numérique classique<br>et quantique des systèmes physiques.</div>
-        <a class="github-link" href="https://github.com/RonGarok/QuantumMotor" target="_blank" rel="noreferrer">⌁ &nbsp;SOURCE GITHUB ↗</a>
+        <a class="github-link" href="https://github.com/RonGarok/Aether Lab" target="_blank" rel="noreferrer">⌁ &nbsp;SOURCE GITHUB ↗</a>
       </div>
     </aside>
 
     <main class="main">
       <header class="topbar">
-        <div class="breadcrumb"><span>QUANTUMMOTOR</span><b>/</b><strong id="crumb">OVERVIEW</strong></div>
-        <div class="topbar-right"><span class="live-dot"></span><span class="top-status">SIMULATION READY</span><span class="top-divider"></span><span class="top-version">BUILD 002</span></div>
+        <div class="breadcrumb"><span>AETHER LAB</span><b>/</b><strong id="crumb">OVERVIEW</strong></div>
+        <div class="topbar-right"><span class="live-dot"></span><span class="top-status">SIMULATION READY</span><span class="top-divider"></span><span class="top-version">BUILD 003</span></div>
       </header>
 
       <section class="view active" id="view-overview">
         <div class="hero">
-          <div class="eyebrow"><span class="eyebrow-line"></span>QUANTUM SIMULATION ENVIRONMENT</div>
-          <h1>Explore the <em>quantum</em><br>world.</h1>
-          <p class="hero-copy">Un environnement interactif pour explorer les phénomènes quantiques, construire des circuits et observer les systèmes en trois dimensions.</p>
+          <div class="eyebrow"><span class="eyebrow-line"></span>INTERACTIVE SCIENCE ENVIRONMENT</div>
+          <h1>Comprendre le monde,<br><em>une expérience</em> à la fois.</h1>
+          <p class="hero-copy">Un laboratoire interactif pour explorer la physique, la lumière, la matière et les transformations chimiques.</p>
           <div class="hero-actions"><button class="primary-btn" data-goto="physics">LANCER UNE EXPÉRIENCE <span>↗</span></button><button class="text-btn" data-goto="computing">Explorer les circuits <span>→</span></button></div>
           <div class="hero-orbit"><div class="orbit orbit-a"></div><div class="orbit orbit-b"></div><div class="orbit orbit-c"></div><div class="orbit-core">ψ</div><div class="orbit-particle p1"></div><div class="orbit-particle p2"></div><div class="orbit-particle p3"></div></div>
           <div class="hero-index">QM / 001<br>EST. 2026</div>
         </div>
-        <div class="section-heading"><div><div class="eyebrow">MODULES DISPONIBLES</div><h2>Simulation workspace</h2></div><span class="muted mono">5 MODULES · EXPANDED RELEASE</span></div>
+        <div class="section-heading"><div><div class="eyebrow">MODULES DISPONIBLES</div><h2>Explorer les sciences</h2></div><span class="muted mono">8 MODULES · BUILD 003</span></div>
         <div class="module-grid">
           <button class="module-card" data-goto="physics"><span class="module-number">01 / PHYSICS</span><span class="module-symbol">ψ</span><strong>Quantum physics</strong><p>Fonctions d'onde, évolution temporelle, potentiels et mesure probabiliste.</p><span class="module-open">OUVRIR LE MODULE ↗</span></button>
           <button class="module-card" data-goto="computing"><span class="module-number">02 / COMPUTING</span><span class="module-symbol">|0⟩</span><strong>Quantum computing</strong><p>Qubits, portes logiques, circuits, intrication et mesures statistiques.</p><span class="module-open">OUVRIR LE MODULE ↗</span></button>
           <button class="module-card" data-goto="laboratory"><span class="module-number">03 / 3D LAB</span><span class="module-symbol">◌</span><strong>3D laboratory</strong><p>Visualisation interactive de la sphère de Bloch et des états simulés.</p><span class="module-open">OUVRIR LE MODULE ↗</span></button>
-        </div>
+        <button class="module-card" data-goto="classical"><span class="module-number">04 / MÉCANIQUE</span><span class="module-symbol">↗</span><strong>Mécanique classique</strong><p>Trajectoires, oscillations et orbites gravitationnelles.</p><span class="module-open">OUVRIR LE MODULE ↗</span></button><button class="module-card" data-goto="matter"><span class="module-number">05 / MATIÈRE</span><span class="module-symbol">⚛</span><strong>Atomes & particules</strong><p>Éléments, ions, particules fondamentales et interactions.</p><span class="module-open">OUVRIR LE MODULE ↗</span></button><button class="module-card" data-goto="light"><span class="module-number">06 / OPTIQUE</span><span class="module-symbol">☼</span><strong>Lumière & optique</strong><p>Spectre visible, photons, réfraction et lentilles.</p><span class="module-open">OUVRIR LE MODULE ↗</span></button><button class="module-card" data-goto="chemistry"><span class="module-number">07 / CHIMIE</span><span class="module-symbol">⌬</span><strong>Molécules & réactions</strong><p>Géométrie moléculaire, liaisons et conservation des atomes.</p><span class="module-open">OUVRIR LE MODULE ↗</span></button></div>
         <div class="bottom-grid"><div class="info-panel"><div class="panel-kicker">ENGINE PRINCIPLES</div><h3>La mécanique quantique, <br>par le calcul.</h3><p>Les résultats sont calculés à partir de vecteurs d'état complexes, d'opérateurs unitaires et d'une évolution numérique de l'équation de Schrödinger.</p></div><div class="info-panel compact"><div class="panel-kicker">SYSTEM STATUS</div><div class="status-row"><span>Quantum state engine</span><b class="good">READY</b></div><div class="status-row"><span>3D renderer</span><b class="good" id="renderer-status">INITIALIZING</b></div><div class="status-row"><span>Simulation backend</span><b class="good">LOCAL / JS</b></div><div class="status-row"><span>Quantum hardware</span><b class="muted">NOT CONNECTED</b></div></div></div>
       </section>
 
@@ -113,7 +110,10 @@
 </div>
 <div class="panel explanation"><div class="panel-kicker">FUNDAMENTAL INTERACTIONS</div><h3>Les quatre interactions fondamentales</h3><div class="interaction-grid"><div><b>Gravitation</b><strong>Portée infinie</strong><p>Couplée à l'énergie et à la masse. Description quantique complète non établie.</p></div><div><b>Électromagnétisme</b><strong>Photon γ</strong><p>Agit sur les charges électriques ; portée infinie.</p></div><div><b>Interaction forte</b><strong>Gluons g</strong><p>Lie les quarks dans les hadrons et contribue à la cohésion nucléaire.</p></div><div><b>Interaction faible</b><strong>W⁺, W⁻, Z⁰</strong><p>Intervient notamment dans certaines désintégrations et transformations de saveur.</p></div></div><p>Les schémas atomiques sont des modèles pédagogiques. Les électrons ne suivent pas des orbites planétaires classiques : leur description réelle repose sur des orbitales et des fonctions d'onde quantiques. Les quarks ne sont pas observés isolément en raison du confinement.</p></div>
 </section>
-<section class="view" id="view-theory">
+<section class="view" id="view-light"><div class="page-heading"><div class="eyebrow">MODULE 06 / OPTIQUE & PHOTONIQUE</div><h1>Lumière & <em>optique</em></h1><p>Explore la lumière comme onde électromagnétique et comme ensemble de photons.</p></div><div class="science-grid">
+<div class="panel"><div class="panel-head"><div><span class="panel-kicker">SPECTRE VISIBLE</span><h3>Longueur d'onde et couleur</h3></div><span class="live-tag">380–750 nm</span></div><canvas id="spectrum-canvas" class="diagram-canvas" aria-label="Spectre visible"></canvas><div class="range-field"><div><label for="light-wavelength">Longueur d'onde λ</label><output id="light-wavelength-value">550 nm</output></div><input id="light-wavelength" type="range" min="380" max="750" value="550"></div><div class="metric-grid"><div><small>FRÉQUENCE</small><strong id="light-frequency">—</strong></div><div><small>ÉNERGIE DU PHOTON</small><strong id="light-energy">—</strong></div></div><div class="light-swatch" id="light-swatch"><span id="light-color-name">Vert</span><b id="light-hex">—</b></div><p class="density-note">E = hc/λ ; la couleur sRGB est une approximation du spectre visible.</p></div>
+<div class="panel"><div class="panel-head"><div><span class="panel-kicker">RÉFRACTION</span><h3>Loi de Snell-Descartes</h3></div></div><canvas id="refraction-canvas" class="diagram-canvas" aria-label="Schéma de réfraction"></canvas><div class="range-field"><div><label for="incident-angle">Angle incident</label><output id="incident-angle-value">40°</output></div><input id="incident-angle" type="range" min="0" max="80" value="40"></div><div class="range-field"><div><label for="refractive-index">Indice n₂</label><output id="refractive-index-value">1.50</output></div><input id="refractive-index" type="range" min="1" max="2.5" step=".01" value="1.5"></div><div class="metric-grid"><div><small>ANGLE RÉFRACTÉ</small><strong id="refracted-angle">—</strong></div><div><small>RÉGIME</small><strong id="reflection-state">—</strong></div></div></div></div>
+<div class="panel explanation"><div class="panel-kicker">LENTILLE MINCE</div><h3>Formation d'une image</h3><div class="lens-layout"><canvas id="lens-canvas" class="diagram-canvas" aria-label="Schéma de lentille"></canvas><div><div class="range-field"><div><label for="lens-object">Distance objet p</label><output id="lens-object-value">30 cm</output></div><input id="lens-object" type="range" min="12" max="100" value="30"></div><div class="range-field"><div><label for="lens-focal">Distance focale f</label><output id="lens-focal-value">10 cm</output></div><input id="lens-focal" type="range" min="5" max="30" value="10"></div><div class="metric-grid"><div><small>IMAGE q</small><strong id="lens-image">—</strong></div><div><small>GRANDISSEMENT</small><strong id="lens-magnification">—</strong></div></div></div></div><p class="density-note">Lentille mince idéale : 1/f = 1/p + 1/q. Les aberrations ne sont pas modélisées.</p></div></section><section class="view" id="view-theory">
         <div class="page-heading"><div class="eyebrow">KNOWLEDGE BASE</div><h1>Concepts & <em>theory</em></h1><p>Les fondations mathématiques et physiques derrière les simulations.</p></div>
         <div class="theory-grid">
           <article class="theory-card"><span>01</span><h3>Superposition</h3><p>Un système quantique peut être dans une combinaison linéaire de plusieurs états de base. Les amplitudes sont complexes et leurs modules au carré donnent les probabilités.</p><div class="equation">|ψ⟩ = α|0⟩ + β|1⟩</div></article>
@@ -125,11 +125,14 @@
         </div>
       </section>
 
-      <section class="view" id="view-about">
-        <div class="page-heading"><div class="eyebrow">ABOUT / TECHNICAL NOTES</div><h1>Inside the <em>engine</em></h1><p>QuantumMotor est un projet expérimental de simulation et de visualisation scientifique.</p></div>
-        <div class="panel about-panel"><div class="panel-kicker">VERSION 0.1.0 / FOUNDATION</div><h2>Classical computation.<br><em>Quantum mathematics.</em></h2><p>Le moteur s'exécute dans le navigateur. Les circuits sont simulés par vecteur d'état complexe ; la dynamique 1D utilise une méthode numérique de Crank–Nicolson ; les visualisations 3D sont rendues avec Three.js.</p><div class="about-warning"><strong>Limites physiques</strong><p>Une simulation classique n'est pas un processeur quantique. Le coût mémoire du simulateur de circuits croît exponentiellement avec le nombre de qubits (2ⁿ amplitudes). Le simulateur est limité à 8 qubits dans cette version pour conserver une interface fluide.</p></div><div class="tech-tags"><span>JAVASCRIPT</span><span>THREE.JS</span><span>STATE VECTOR</span><span>CRANK–NICOLSON</span><span>WEBGL</span></div><a class="outline-btn link-btn" href="https://github.com/RonGarok/QuantumMotor" target="_blank" rel="noreferrer">VIEW SOURCE ON GITHUB ↗</a></div>
+      <section class="view" id="view-chemistry"><div class="page-heading"><div class="eyebrow">MODULE 07 / CHIMIE MOLÉCULAIRE</div><h1>Molécules & <em>réactions</em></h1><p>Visualise des géométries moléculaires, les liaisons et des équations chimiques équilibrées.</p></div><div class="science-grid">
+<div class="panel"><div class="panel-head"><div><span class="panel-kicker">MOLECULAR VIEWER</span><h3>Explorateur de molécules</h3></div><span class="live-tag">BALL & STICK</span></div><label class="field-label" for="molecule-select">Molécule</label><select class="field" id="molecule-select"></select><canvas id="molecule-canvas" class="molecule-canvas" aria-label="Schéma moléculaire"></canvas><div class="molecule-info"><h3 id="molecule-name">Eau</h3><div class="molecule-formula" id="molecule-formula">H₂O</div><p id="molecule-description"></p></div><div class="atom-facts" id="molecule-facts"></div><p class="density-note">Modèles pédagogiques, non à l'échelle ; les orbitales ne sont pas représentées.</p></div>
+<div class="panel"><div class="panel-head"><div><span class="panel-kicker">REACTION LIBRARY</span><h3>Réactions chimiques</h3></div><span class="live-tag">ATOM BALANCED</span></div><label class="field-label" for="reaction-select">Réaction</label><select class="field" id="reaction-select"></select><div class="reaction-equation" id="reaction-equation"></div><div class="reaction-flow" id="reaction-flow"></div><div class="panel-kicker matter-subhead">CONSERVATION DES ATOMES</div><div id="reaction-balance" class="balance-grid"></div><div class="density-output" id="reaction-explanation"></div></div></div>
+<div class="panel explanation"><div class="panel-kicker">TYPES DE LIAISONS</div><h3>Comment les atomes s'assemblent</h3><div class="bond-diagrams"><div><div class="bond-sketch">H — H</div><b>Covalente simple</b><p>Une paire d'électrons partagée.</p></div><div><div class="bond-sketch">O = O</div><b>Covalente double</b><p>Deux paires d'électrons partagées.</p></div><div><div class="bond-sketch">Na⁺ ··· Cl⁻</div><b>Ionique</b><p>Attraction entre ions opposés.</p></div></div><p>Une liaison réelle est décrite par la mécanique quantique, pas par des tiges rigides.</p></div></section><section class="view" id="view-about">
+        <div class="page-heading"><div class="eyebrow">ABOUT / TECHNICAL NOTES</div><h1>Inside the <em>engine</em></h1><p>Aether Lab est un projet expérimental de simulation et de visualisation scientifique.</p></div>
+        <div class="panel about-panel"><div class="panel-kicker">VERSION 0.1.0 / FOUNDATION</div><h2>Classical computation.<br><em>Quantum mathematics.</em></h2><p>Le moteur s'exécute dans le navigateur. Les circuits sont simulés par vecteur d'état complexe ; la dynamique 1D utilise une méthode numérique de Crank–Nicolson ; les visualisations 3D sont rendues avec Three.js.</p><div class="about-warning"><strong>Limites physiques</strong><p>Une simulation classique n'est pas un processeur quantique. Le coût mémoire du simulateur de circuits croît exponentiellement avec le nombre de qubits (2ⁿ amplitudes). Le simulateur est limité à 8 qubits dans cette version pour conserver une interface fluide.</p></div><div class="tech-tags"><span>JAVASCRIPT</span><span>THREE.JS</span><span>STATE VECTOR</span><span>CRANK–NICOLSON</span><span>WEBGL</span></div><a class="outline-btn link-btn" href="https://github.com/RonGarok/Aether Lab" target="_blank" rel="noreferrer">VIEW SOURCE ON GITHUB ↗</a></div>
       </section>
-      <footer class="footer"><span>QUANTUMMOTOR © 2026</span><span>BUILT FOR EXPLORATION <b>·</b> NOT A QUANTUM HARDWARE INTERFACE</span></footer>
+      <footer class="footer"><span>AETHER LAB © 2026</span><span>BUILT FOR EXPLORATION <b>·</b> NOT A QUANTUM HARDWARE INTERFACE</span></footer>
     </main>
   </div>
 </body>
