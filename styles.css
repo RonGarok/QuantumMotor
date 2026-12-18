@@ -182,3 +182,40 @@ canvas{max-width:100%}
 @media(prefers-reduced-motion:reduce){
  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}
 }
+
+
+/* Targeted fixes: mobile navigation, atom canvas and optical diagrams */
+.atom-stage{height:270px;min-height:230px;padding:0;background:radial-gradient(ellipse at 38% 50%,#edf6fb,#f8fbfd 72%)}
+.atom-stage canvas{display:block;width:100%;height:100%;min-width:0}
+.atom-facts>div:last-child{grid-column:1/-1}
+.diagram-canvas{display:block;width:100%;height:230px;min-width:0;max-width:100%;background:#f7f9fc}
+#lens-canvas{height:260px}
+.science-grid>.panel,.lens-layout,.lens-layout>div{min-width:0}
+.range-field input[type=range]{width:100%;min-width:0}
+@media(max-width:760px){
+ .sidebar{position:fixed;inset:0 0 auto;width:100%;height:auto;min-height:0;padding:7px 10px 8px;display:grid;grid-template-columns:1fr;gap:4px;overflow:visible;background:#fff;border-right:0;border-bottom:1px solid var(--line);z-index:20}
+ .brand{padding:0 3px 4px;gap:8px;min-height:30px}
+ .brand-mark{width:28px;height:28px;font-size:18px}
+ .brand strong{font-size:10px}.brand small{font-size:7px}
+ .side-label,.sidebar-bottom{display:none}
+ .navigation{display:flex;align-items:center;gap:5px;width:100%;min-width:0;overflow-x:auto;overflow-y:hidden;padding:2px 0 5px;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
+ .navigation+.navigation{padding-top:0}
+ .nav-item{flex:0 0 auto;width:auto;min-height:32px;padding:6px 9px;display:flex;align-items:center;gap:6px;white-space:nowrap;font-size:10px;border-radius:6px}
+ .nav-item span{display:inline-block;width:auto;font-size:13px;line-height:1}
+ .nav-item.active{font-size:10px;box-shadow:inset 0 -2px var(--cyan)}
+ .main{width:100%;margin:0;padding:112px 14px 0}
+ .topbar{height:44px}
+}
+@media(max-width:540px){
+ .sidebar{padding:6px 8px 7px;gap:3px}
+ .brand{min-height:27px}
+ .navigation{gap:4px;padding-bottom:4px}
+ .nav-item{min-height:30px;padding:5px 8px;font-size:9px}
+ .nav-item span{font-size:12px}
+ .nav-item.active{font-size:9px}
+ .main{padding:108px 10px 0}
+ .atom-stage{height:245px}
+ .atom-facts{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .diagram-canvas{height:205px}
+ #lens-canvas{height:220px}
+}
