@@ -128,10 +128,16 @@
       <section class="view" id="view-chemistry"><div class="page-heading"><div class="eyebrow">MODULE 07 / CHIMIE MOLÉCULAIRE</div><h1>Molécules & <em>réactions</em></h1><p>Visualise des géométries moléculaires, les liaisons et des équations chimiques équilibrées.</p></div><div class="science-grid">
 <div class="panel"><div class="panel-head"><div><span class="panel-kicker">MOLECULAR VIEWER</span><h3>Explorateur de molécules</h3></div><span class="live-tag">BALL & STICK</span></div><label class="field-label" for="molecule-select">Molécule prédéfinie</label><select class="field" id="molecule-select"></select>
 <div class="custom-molecule">
- <label class="field-label" for="smiles-input">Construire une molécule avec une notation SMILES</label>
- <div class="smiles-entry"><input class="field" id="smiles-input" type="text" value="CCO" placeholder="Ex. CCO, c1ccccc1, CC(=O)O" autocomplete="off" spellcheck="false"><button class="primary-btn" id="smiles-build" type="button">Construire</button></div>
- <p class="density-note">Exemples : <code>CCO</code> éthanol · <code>c1ccccc1</code> benzène · <code>CC(=O)O</code> acide acétique · <code>CCN</code> éthylamine. La formule brute seule ne suffit pas à définir une structure : plusieurs isomères peuvent partager la même formule. Le parseur couvre les SMILES courants, mais pas toutes les extensions spécialisées ni une géométrie 3D exacte.</p>
- <div id="smiles-status" class="density-output" role="status">Entre une notation SMILES puis clique sur Construire.</div>
+ <label class="field-label" for="atom-picker">Construire avec les symboles des éléments</label>
+ <div class="atom-builder-controls">
+  <select class="field" id="atom-picker" aria-label="Choisir un élément chimique"></select>
+  <button class="primary-btn" id="atom-add" type="button">+ Ajouter l’atome</button>
+  <select class="field" id="bond-picker" aria-label="Type de liaison"><option value="1">Liaison simple</option><option value="2">Liaison double</option><option value="3">Liaison triple</option></select>
+  <button class="control-btn" id="atom-clear" type="button">Tout effacer</button>
+  <button class="control-btn" id="atom-delete" type="button">Supprimer la sélection</button>
+ </div>
+ <p class="density-note">Ajoute un élément, puis clique sur deux atomes dans le dessin pour les relier. Clique une fois sur un atome pour le sélectionner ; un second clic sur un autre crée la liaison choisie. Les hydrogènes implicites et la formule sont estimés selon des valences simplifiées.</p>
+ <div id="atom-builder-status" class="density-output" role="status">Commence par ajouter des atomes avec leurs symboles chimiques.</div>
 </div>
 <canvas id="molecule-canvas" class="molecule-canvas" aria-label="Schéma moléculaire"></canvas><div class="molecule-info"><h3 id="molecule-name">Eau</h3><div class="molecule-formula" id="molecule-formula">H₂O</div><p id="molecule-description"></p></div><div class="atom-facts" id="molecule-facts"></div><p class="density-note">Modèles pédagogiques, non à l'échelle ; les orbitales ne sont pas représentées.</p></div>
 <div class="panel"><div class="panel-head"><div><span class="panel-kicker">REACTION LIBRARY</span><h3>Réactions chimiques</h3></div><span class="live-tag">ATOM BALANCED</span></div><label class="field-label" for="reaction-select">Réaction</label><select class="field" id="reaction-select"></select><div class="reaction-equation" id="reaction-equation"></div><div class="reaction-flow" id="reaction-flow"></div><div class="panel-kicker matter-subhead">CONSERVATION DES ATOMES</div><div id="reaction-balance" class="balance-grid"></div><div class="density-output" id="reaction-explanation"></div></div></div>
