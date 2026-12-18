@@ -27,7 +27,7 @@
         <button class="nav-item active" data-view="overview"><span>⌂</span>Vue générale</button>
         <button class="nav-item" data-view="physics"><span>◉</span>Physique quantique</button>
         <button class="nav-item" data-view="computing"><span>⌘</span>Informatique quantique</button>
-        <button class="nav-item" data-view="laboratory"><span>⌁</span>Laboratoire 3D</button>
+        <button class="nav-item" data-view="laboratory"><span>⌁</span>Laboratoire 3D</button><button class="nav-item" data-view="classical"><span>↗</span>Mécanique classique</button><button class="nav-item" data-view="matter"><span>⚛</span>Atomes & particules</button>
       </nav>
       <div class="side-label second-label">RESSOURCES</div>
       <nav class="navigation">
@@ -89,7 +89,28 @@
         <div class="panel explanation"><div class="panel-kicker">BLOCH REPRESENTATION</div><h3>Pure single-qubit states</h3><div class="equation">|ψ⟩ = cos(θ/2)|0⟩ + eⁱᵠ sin(θ/2)|1⟩</div><p>La sphère de Bloch représente géométriquement l'état pur d'un qubit. Les pôles correspondent aux états de base |0⟩ et |1⟩ ; l'équateur représente les superpositions équilibrées. Les coordonnées sont calculées depuis les amplitudes complexes.</p></div>
       </section>
 
-      <section class="view" id="view-theory">
+      
+<section class="view" id="view-classical">
+<div class="page-heading"><div class="eyebrow">MODULE 04 / CLASSICAL PHYSICS</div><h1>Classical <em>mechanics</em></h1><p>Explore le mouvement, les forces et les trajectoires avec un simulateur numérique réglable.</p></div>
+<div class="workspace-grid"><div class="panel"><div class="panel-head"><div><span class="panel-kicker">NEWTONIAN DYNAMICS</span><h3>Projectile motion with air resistance</h3></div><span class="live-tag">RK4 SOLVER</span></div><canvas id="projectile-canvas" class="physics-canvas" aria-label="Trajectoire du projectile"></canvas><div class="metric-grid"><div><small>RANGE</small><strong id="proj-range">—</strong></div><div><small>MAX HEIGHT</small><strong id="proj-height">—</strong></div><div><small>FLIGHT TIME</small><strong id="proj-time">—</strong></div><div><small>IMPACT SPEED</small><strong id="proj-impact">—</strong></div></div></div>
+<div class="panel settings-panel"><div class="panel-kicker">INITIAL CONDITIONS</div><h3>Launch parameters</h3>
+<div class="range-field"><div><label for="proj-speed">Initial speed</label><output id="proj-speed-value">30 m/s</output></div><input id="proj-speed" type="range" min="5" max="120" value="30"></div>
+<div class="range-field"><div><label for="proj-angle">Launch angle</label><output id="proj-angle-value">45°</output></div><input id="proj-angle" type="range" min="5" max="85" value="45"></div>
+<div class="range-field"><div><label for="proj-gravity">Gravity</label><output id="proj-gravity-value">9.81 m/s²</output></div><input id="proj-gravity" type="range" min="1" max="25" step=".01" value="9.81"></div>
+<div class="range-field"><div><label for="proj-mass">Projectile mass</label><output id="proj-mass-value">0.20 kg</output></div><input id="proj-mass" type="range" min=".05" max="5" step=".05" value=".2"></div>
+<div class="range-field"><div><label for="proj-drag">Drag coefficient Cd</label><output id="proj-drag-value">0.47</output></div><input id="proj-drag" type="range" min="0" max="1.5" step=".01" value=".47"></div>
+<button class="outline-btn full" id="projectile-reset">RESET PARAMETERS</button><p class="density-note">Modèle 2D avec traînée quadratique simplifiée, densité d'air constante et vent nul.</p></div></div>
+<div class="panel explanation"><div class="panel-kicker">NEWTON'S SECOND LAW</div><h3>Force, masse et accélération</h3><div class="equation">ΣF = ma · Eₖ = ½mv² · Eₚ = mgh</div><p>La trajectoire est intégrée numériquement par Runge–Kutta d'ordre 4. La force de traînée est modélisée par Fd = ½ρCdAv², opposée à la vitesse. Modèle ponctuel, sans portance ni vent.</p></div>
+</section>
+<section class="view" id="view-matter">
+<div class="page-heading"><div class="eyebrow">MODULE 05 / MATTER & PARTICLE PHYSICS</div><h1>Atoms, ions & <em>particles</em></h1><p>Explore la structure atomique, les ions, les familles de particules élémentaires et les constituants des hadrons.</p></div>
+<div class="matter-grid">
+<div class="panel"><div class="panel-head"><div><span class="panel-kicker">PERIODIC TABLE / ATOMIC STRUCTURE</span><h3>Atom explorer</h3></div><span class="live-tag">118 ELEMENTS</span></div><label class="field-label" for="element-select">Élément chimique</label><select class="field" id="element-select"></select><div class="atom-stage"><canvas id="atom-canvas" aria-label="Schéma simplifié des couches électroniques"></canvas></div><div class="atom-facts" id="atom-facts"></div><div class="ion-controls"><label class="field-label" for="ion-charge">Charge de l'ion</label><select class="field" id="ion-charge"><option value="-2">−2</option><option value="-1">−1</option><option value="0" selected>0 (atome neutre)</option><option value="1">+1</option><option value="2">+2</option><option value="3">+3</option></select><div id="ion-result" class="density-output"></div></div></div>
+<div class="panel"><div class="panel-head"><div><span class="panel-kicker">STANDARD MODEL / PARTICLE ZOO</span><h3>Elementary particle explorer</h3></div><span class="live-tag">17 ENTRIES</span></div><label class="field-label" for="particle-select">Particule</label><select class="field" id="particle-select"></select><div class="particle-display"><div class="particle-symbol" id="particle-symbol">u</div><div><h3 id="particle-name">Up quark</h3><p id="particle-family" class="muted">Quark · première génération</p></div></div><div class="particle-facts" id="particle-facts"></div><div class="panel-kicker matter-subhead">QUARK COMPOSITION</div><div class="hadron-grid"><div><strong>Proton</strong><span>uud</span><small>2 up + 1 down</small></div><div><strong>Neutron</strong><span>udd</span><small>1 up + 2 down</small></div><div><strong>Pion⁺</strong><span>u d̄</span><small>méson</small></div></div></div>
+</div>
+<div class="panel explanation"><div class="panel-kicker">FUNDAMENTAL INTERACTIONS</div><h3>Les quatre interactions fondamentales</h3><div class="interaction-grid"><div><b>Gravitation</b><strong>Portée infinie</strong><p>Couplée à l'énergie et à la masse. Description quantique complète non établie.</p></div><div><b>Électromagnétisme</b><strong>Photon γ</strong><p>Agit sur les charges électriques ; portée infinie.</p></div><div><b>Interaction forte</b><strong>Gluons g</strong><p>Lie les quarks dans les hadrons et contribue à la cohésion nucléaire.</p></div><div><b>Interaction faible</b><strong>W⁺, W⁻, Z⁰</strong><p>Intervient notamment dans certaines désintégrations et transformations de saveur.</p></div></div><p>Les schémas atomiques sont des modèles pédagogiques. Les électrons ne suivent pas des orbites planétaires classiques : leur description réelle repose sur des orbitales et des fonctions d'onde quantiques. Les quarks ne sont pas observés isolément en raison du confinement.</p></div>
+</section>
+<section class="view" id="view-theory">
         <div class="page-heading"><div class="eyebrow">KNOWLEDGE BASE</div><h1>Concepts & <em>theory</em></h1><p>Les fondations mathématiques et physiques derrière les simulations.</p></div>
         <div class="theory-grid">
           <article class="theory-card"><span>01</span><h3>Superposition</h3><p>Un système quantique peut être dans une combinaison linéaire de plusieurs états de base. Les amplitudes sont complexes et leurs modules au carré donnent les probabilités.</p><div class="equation">|ψ⟩ = α|0⟩ + β|1⟩</div></article>
