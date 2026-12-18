@@ -288,7 +288,7 @@ const rxns=[
 ];
 function parseChemicalFormula(formula){
  const normalized=formula.replace(/[₀₁₂₃₄₅₆₇₈₉]/g,ch=>'₀₁₂₃₄₅₆₇₈₉'.indexOf(ch));
- const atoms={};const token=/([A-Z][a-z]?)(\\d*)/g;let match;
+ const atoms={};const token=/([A-Z][a-z]?)(\d*)/g;let match;
  while((match=token.exec(normalized))!==null){const count=match[2]?Number(match[2]):1;atoms[match[1]]=(atoms[match[1]]||0)+count;}
  return atoms;
 }
