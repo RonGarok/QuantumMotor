@@ -27,6 +27,24 @@ $('#circuit-run').onclick=runCircuit;
 $('#circuit-measure').onclick=()=>drawMeasurements(state.circuitState||simulateCircuit());
 
 
+
+/* Two-qubit Grover search with a phase oracle and diffusion operator. */
+$('#grover-run').onclick=()=>{
+  const marked=$('#grover-target').value,bit0=Number(marked[1]),bit1=Number(marked[0]);
+  state.qubits=2;$('#qubit-count').value='2';state.selectedQubit=0;
+  const gates=[{name:'H',q:0},{name:'H',q:1}];
+  if(bit0===0)gates.push({name:'X',q:0});if(bit1===0)gates.push({name:'X',q:1});
+  gates.push({name:'CZ',q:0,target:1});
+  if(bit0===0)gates.push({name:'X',q:0});if(bit1===0)gates.push({name:'X',q:1});
+  gates.push({name:'H',q:0},{name:'H',q:1},{name:'X',q:0},{name:'X',q:1},{name:'CZ',q:0,target:1},{name:'X',q:0},{name:'X',q:1},{name:'H',q:0},{name:'H',q:1});
+  state.gates=gates;state.circuitState=null;
+  $('#analysis-qubit').innerHTML='<option value="0">q0</option><option value="1">q1</option>';
+  $('#dephase-rate').value='0';$('#dephase-value').textContent='0 %';
+  renderCircuit();runCircuit();analyzeDensity();
+  const result=probs(state.circuitState),targetIndex=parseInt(marked,2);
+  $('#grover-output').innerHTML='<strong>Résultat idéal</strong><p>Probabilité de mesurer '+marked+' : <strong>'+((result[targetIndex]||0)*100).toFixed(4)+' %</strong>.</p><p>Le circuit complet est chargé dans le concepteur : tu peux retirer ou ajouter des portes et relancer la simulation.</p>';
+};
+
 /* Advanced analysis: one-qubit reduced density matrix and phase damping. */
 function reducedDensity(vec,n,q,dephase=0){
   let r00=c(0),r11=c(0),r01=c(0);const mask=1<<q;
