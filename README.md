@@ -63,6 +63,28 @@ Convention : le qubit q0 correspond au bit de poids faible de l'index du vecteur
 - Réglage des angles polaire θ et azimutale φ.
 - Vecteur d'état et coordonnées calculés depuis les amplitudes.
 
+### Mécanique classique
+
+- Simulateur de projectile en deux dimensions.
+- Intégration temporelle Runge–Kutta d'ordre 4 (RK4).
+- Gravité réglable, vitesse initiale, angle de lancement et masse.
+- Traînée aérodynamique quadratique simplifiée avec densité d'air constante.
+- Calcul de la portée, de la hauteur maximale, du temps de vol et de la vitesse à l'impact.
+
+Le modèle suppose un projectile ponctuel, une section efficace fixe, aucun vent et aucune portance. Ce n'est pas un simulateur CFD ni un modèle balistique complet.
+
+### Atomes, ions et particules
+
+- Catalogue des 118 symboles chimiques.
+- Calcul du nombre de protons et du nombre d'électrons selon la charge ionique choisie.
+- Schéma pédagogique des couches électroniques, basé sur un remplissage orbital simplifié.
+- Fiche de référence pour les six quarks, six leptons, bosons photon, gluon, W, Z et Higgs.
+- Graviton affiché séparément comme particule hypothétique, non détectée.
+- Exemples de composition en quarks du proton, neutron et pion chargé.
+- Présentation des quatre interactions fondamentales.
+
+Les couches affichées ne sont pas des orbites réelles et ne remplacent pas les orbitales quantiques. Les noms complets des éléments lourds ne sont pas encore tous renseignés dans le catalogue. Les masses des particules sont arrondies ; les masses des neutrinos ne sont pas indiquées comme des valeurs exactes.
+
 ## Architecture
 
 | Fichier | Rôle |
@@ -77,7 +99,7 @@ Technologies : JavaScript ES modules, Three.js, WebGL, HTML et CSS.
 
 - La simulation de vecteur d'état utilise une mémoire en O(2ⁿ) et un coût de calcul exponentiel selon le nombre de qubits.
 - Les circuits sont idéaux : pas encore de bruit, de décohérence, de mitigation d'erreur ni de modèle matériel.
-- Le simulateur physique est un modèle 1D non relativiste, à une seule particule, sans spin.
+- Le simulateur quantique est un modèle 1D non relativiste, à une seule particule, sans spin. La mécanique classique est limitée au projectile 2D décrit plus haut.
 - La visualisation 3D est une représentation graphique des données calculées ; elle n'est pas une image littérale d'une particule.
 - Les résultats numériques dépendent de la discrétisation et des paramètres choisis. Ils ne remplacent pas une validation scientifique indépendante.
 
@@ -88,6 +110,9 @@ Technologies : JavaScript ES modules, Three.js, WebGL, HTML et CSS.
 - [x] Simulateur de circuits à vecteur d'état
 - [x] Mesures et histogrammes de résultats
 - [x] Sphère de Bloch 3D
+- [x] Simulateur de projectile classique RK4
+- [x] Catalogue des 118 éléments et calculateur d’ions
+- [x] Explorateur des particules du Modèle standard et des interactions
 - [ ] Tests numériques automatisés (conservation de norme, matrices unitaires, états de Bell)
 - [x] Matrice densité réduite d’un qubit et indicateurs de mélange
 - [ ] États mixtes complets et simulation générale de matrices densité
