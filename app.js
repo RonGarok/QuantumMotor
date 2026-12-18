@@ -234,13 +234,13 @@ function init(){wave3D=setupWave3D();bloch3D=setupBloch3D();$('#renderer-status'
 const LIGHT_C=299792458,LIGHT_H=6.62607015e-34,EV_J=1.602176634e-19;
 function waveColor(w){let r=0,g=0,b=0;if(w<440){r=(440-w)/60;b=1}else if(w<490){g=(w-440)/50;b=1}else if(w<510){g=1;b=(510-w)/20}else if(w<580){r=(w-510)/70;g=1}else if(w<645){r=1;g=(645-w)/65}else r=1;const f=w<420?.3+.7*(w-380)/40:w>700?.3+.7*(750-w)/50:1;return [r,g,b].map(v=>Math.round(255*Math.pow(clamp(v*f,0,1),.8)));}
 function updateLight(){const w=+$('#light-wavelength').value,f=LIGHT_C/(w*1e-9),e=LIGHT_H*f/EV_J;$('#light-wavelength-value').textContent=w+' nm';$('#light-frequency').textContent=(f/1e12).toFixed(2)+' THz';$('#light-energy').textContent=e.toFixed(3)+' eV';const rgb=waveColor(w),hex='#'+rgb.map(v=>v.toString(16).padStart(2,'0')).join('').toUpperCase();$('#light-swatch').style.background='rgb('+rgb.join(',')+')';$('#light-hex').textContent=hex;$('#light-color-name').textContent=w<450?'Violet':w<495?'Bleu':w<570?'Vert':w<590?'Jaune':w<620?'Orange':'Rouge';const cv=$('#spectrum-canvas'),b=cv.getBoundingClientRect();if(!b.width)return;const d=Math.min(devicePixelRatio||1,2),x=cv.getContext('2d');cv.width=b.width*d;cv.height=b.height*d;x.setTransform(d,0,0,d,0,0);const gr=x.createLinearGradient(10,0,b.width-10,0);for(let n=380;n<=750;n+=10)gr.addColorStop((n-380)/370,'rgb('+waveColor(n).join(',')+')');x.fillStyle=gr;x.fillRect(10,30,b.width-20,40);const px=10+(w-380)/370*(b.width-20);x.strokeStyle='#243b50';x.lineWidth=2;x.beginPath();x.moveTo(px,20);x.lineTo(px,82);x.stroke();x.fillStyle='#52657d';x.font='11px sans-serif';x.fillText('380 nm',10,100);x.fillText('750 nm',b.width-60,100);}
-function drawRefraction(){const cv=$('#refraction-canvas'),b=cv.getBoundingClientRect();if(!b.width)return;const d=Math.min(devicePixelRatio||1,2),w=b.width,h=b.height,x=cv.getContext('2d');cv.width=w*d;cv.height=h*d;x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,w,h);const a=+$('incident-angle').value*Math.PI/180,n=+$('refractive-index').value,t=Math.asin(Math.min(1,Math.sin(a)/n)),valid=Math.sin(a)/n<=1,cx=w/2,cy=h*.48,L=Math.min(w*.37,130);x.fillStyle='#e7f2fa';x.fillRect(0,cy,w,h-cy);x.strokeStyle='#8296aa';x.beginPath();x.moveTo(0,cy);x.lineTo(w,cy);x.moveTo(cx,8);x.lineTo(cx,h-8);x.stroke();const ray=(ang,sign,col)=>{x.strokeStyle=col;x.lineWidth=3;x.beginPath();x.moveTo(cx-sign*L*Math.sin(ang),cy-L*Math.cos(ang));x.lineTo(cx,cy);x.stroke()};ray(a,-1,'#d58a32');x.strokeStyle='#2685bd';x.lineWidth=3;x.beginPath();x.moveTo(cx,cy);if(valid)x.lineTo(cx+L*Math.sin(t),cy+L*Math.cos(t));else x.lineTo(cx+L*Math.sin(a),cy-L*Math.cos(a));x.stroke();x.fillStyle='#435970';x.font='11px sans-serif';x.fillText('Air · n₁ = 1,00',10,18);x.fillText('Milieu 2 · n₂ = '+n.toFixed(2),10,h-10);$('#incident-angle-value').textContent=Math.round(a*180/Math.PI)+'°';$('#refractive-index-value').textContent=n.toFixed(2);$('#refracted-angle').textContent=valid?(t*180/Math.PI).toFixed(2)+'°':'—';$('#reflection-state').textContent=valid?'Réfraction':'Réflexion totale';}
+function drawRefraction(){const cv=$('#refraction-canvas'),b=cv.getBoundingClientRect();if(!b.width)return;const d=Math.min(devicePixelRatio||1,2),w=b.width,h=b.height,x=cv.getContext('2d');cv.width=w*d;cv.height=h*d;x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,w,h);const a=+$('#incident-angle').value*Math.PI/180,n=+$('#refractive-index').value,t=Math.asin(Math.min(1,Math.sin(a)/n)),valid=Math.sin(a)/n<=1,cx=w/2,cy=h*.48,L=Math.min(w*.37,130);x.fillStyle='#e7f2fa';x.fillRect(0,cy,w,h-cy);x.strokeStyle='#8296aa';x.beginPath();x.moveTo(0,cy);x.lineTo(w,cy);x.moveTo(cx,8);x.lineTo(cx,h-8);x.stroke();const ray=(ang,sign,col)=>{x.strokeStyle=col;x.lineWidth=3;x.beginPath();x.moveTo(cx-sign*L*Math.sin(ang),cy-L*Math.cos(ang));x.lineTo(cx,cy);x.stroke()};ray(a,1,'#d58a32');x.strokeStyle='#2685bd';x.lineWidth=3;x.beginPath();x.moveTo(cx,cy);if(valid)x.lineTo(cx+L*Math.sin(t),cy+L*Math.cos(t));else x.lineTo(cx+L*Math.sin(a),cy-L*Math.cos(a));x.stroke();x.fillStyle='#435970';x.font='11px sans-serif';x.fillText('Air · n₁ = 1,00',10,18);x.fillText('Milieu 2 · n₂ = '+n.toFixed(2),10,h-10);$('#incident-angle-value').textContent=Math.round(a*180/Math.PI)+'°';$('#refractive-index-value').textContent=n.toFixed(2);$('#refracted-angle').textContent=valid?(t*180/Math.PI).toFixed(2)+'°':'—';$('#reflection-state').textContent=valid?'Réfraction':'Réflexion totale';}
 function drawLens(){
  const cv=$('#lens-canvas'),b=cv.getBoundingClientRect();if(!b.width||!b.height)return;
  const d=Math.min(window.devicePixelRatio||1,2),w=b.width,h=b.height;
  cv.width=Math.round(w*d);cv.height=Math.round(h*d);
  const x=cv.getContext('2d');x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,w,h);
- const p=+$('lens-object').value,f=+$('lens-focal').value,den=1/f-1/p;
+ const p=+$('#lens-object').value,f=+$('#lens-focal').value,den=1/f-1/p;
  const atFocus=Math.abs(den)<1e-8,q=atFocus?Infinity:1/den,mag=atFocus?Infinity:-q/p;
  const cx=w/2,cy=h*.57,usable=Math.max(20,w*.43);
  const extent=atFocus?Math.max(p,2*f):Math.max(p,Math.abs(q),2*f);
@@ -272,7 +272,7 @@ const mols=[
 ['Méthane','CH₄','Géométrie tétraédrique représentée par une projection 2D.',[['C',0,0],['H',0,-1],['H',-.9,.5],['H',.9,.5],['H',0,.9]],[[0,1],[0,2],[0,3],[0,4]],['5 atomes','4 liaisons simples','Tétraédrique']],
 ['Ammoniac','NH₃','Géométrie pyramidale trigonale.',[['N',0,0],['H',-1,-.7],['H',1,-.7],['H',0,.95]],[[0,1],[0,2],[0,3]],['4 atomes','3 liaisons simples','Pyramidale']],
 ['Dioxygène','O₂','Molécule diatomique O=O.',[['O',-.7,0],['O',.7,0]],[[0,1]],['2 atomes','Liaison double','Paramagnétique']],
-['Éthanol','C₂H₆O','Alcool à deux carbones et groupe hydroxyle.',[['C',-1,0],['C',0,0],['O',1,0],['H',-1,-.8],['H',-1,.8],['H',0,-.8],['H',0,.8],['H',1,.8]],[[0,1],[1,2],[0,3],[0,4],[1,5],[1,6],[2,7]],['9 atomes','Liaisons covalentes','Groupe –OH']],
+['Éthanol','C₂H₆O','Alcool à deux carbones et groupe hydroxyle.',[['C',-1,0],['C',0,0],['O',1,0],['H',-1,-.8],['H',-1,.8],['H',0,-.8],['H',0,.8],['H',-.35,1],['H',1,.8]],[[0,1],[1,2],[0,3],[0,4],[1,5],[1,6],[1,7],[2,8]],['9 atomes','Liaisons covalentes','Groupe –OH']],
 ['Glucose','C₆H₁₂O₆','Sucre simple ; structure cyclique schématique.',[['C',-1,0],['C',-.4,-.8],['C',.5,-.8],['C',1,0],['C',.5,.8],['C',-.4,.8],['O',0,0]],[[0,1],[1,2],[2,3],[3,4],[4,5],[5,0],[0,6]],['24 atomes au total','Structure simplifiée','Formule C₆H₁₂O₆']],
 ['Chlorure de sodium','NaCl','Composé ionique en réseau cristallin, non une molécule isolée.',[['Na',-.7,0],['Cl',.7,0]],[[0,1]],['Composé ionique','Na⁺ et Cl⁻','Réseau cristallin']]
 ];
@@ -286,7 +286,30 @@ const rxns=[
 ['Neutralisation acide-base','HCl + NaOH → NaCl + H₂O',[['HCl',1],['NaOH',1]],[['NaCl',1],['H₂O',1]],{H:[2,2],Cl:[1,1],Na:[1,1],O:[1,1]},'Réaction moléculaire entre acide fort et base forte.'],
 ['Oxydation du fer','4 Fe + 3 O₂ → 2 Fe₂O₃',[['Fe',4],['O₂',3]],[['Fe₂O₃',2]],{Fe:[4,4],O:[6,6]},'Modèle simplifié ; la rouille réelle est souvent hydratée.']
 ];
-function drawReaction(){const r=rxns[+$('#reaction-select').value||0];$('#reaction-equation').textContent=r[1];const flow=a=>a.map(([f,n])=>'<span class="reaction-species"><b>'+f+'</b><small>× '+n+'</small></span>').join('');$('#reaction-flow').innerHTML='<div><small>RÉACTIFS</small><section>'+flow(r[2])+'</section></div><div class="reaction-arrow">→</div><div><small>PRODUITS</small><section>'+flow(r[3])+'</section></div>';$('#reaction-balance').innerHTML=Object.entries(r[4]).map(([el,v])=>'<div><small>'+el+'</small><strong>'+v[0]+' → '+v[1]+'</strong><em>CONSERVÉ</em></div>').join('');$('#reaction-explanation').textContent=r[5];}
+function parseChemicalFormula(formula){
+ const normalized=formula.replace(/[₀₁₂₃₄₅₆₇₈₉]/g,ch=>'₀₁₂₃₄₅₆₇₈₉'.indexOf(ch));
+ const atoms={};const token=/([A-Z][a-z]?)(\\d*)/g;let match;
+ while((match=token.exec(normalized))!==null){const count=match[2]?Number(match[2]):1;atoms[match[1]]=(atoms[match[1]]||0)+count;}
+ return atoms;
+}
+function countReactionAtoms(species){
+ const totals={};
+ for(const [formula,coefficient] of species){
+  const atoms=parseChemicalFormula(formula);
+  for(const [element,count] of Object.entries(atoms))totals[element]=(totals[element]||0)+count*coefficient;
+ }
+ return totals;
+}
+function drawReaction(){
+ const r=rxns[+$('#reaction-select').value||0];
+ $('#reaction-equation').textContent=r[1];
+ const flow=a=>a.map(([f,n])=>'<span class="reaction-species"><b>'+f+'</b><small>× '+n+'</small></span>').join('');
+ $('#reaction-flow').innerHTML='<div><small>RÉACTIFS</small><section>'+flow(r[2])+'</section></div><div class="reaction-arrow">→</div><div><small>PRODUITS</small><section>'+flow(r[3])+'</section></div>';
+ const left=countReactionAtoms(r[2]),right=countReactionAtoms(r[3]),elements=[...new Set([...Object.keys(left),...Object.keys(right)])].sort();
+ const balanced=elements.every(el=>(left[el]||0)===(right[el]||0));
+ $('#reaction-balance').innerHTML=elements.map(el=>{const a=left[el]||0,b=right[el]||0,ok=a===b;return '<div><small>'+el+'</small><strong>'+a+' → '+b+'</strong><em class="'+(ok?'good':'bad')+'">'+(ok?'CONSERVÉ':'ÉCART')+'</em></div>'}).join('');
+ $('#reaction-explanation').textContent=r[5]+' '+(balanced?'Bilan atomique vérifié automatiquement.':'Attention : cette équation ne conserve pas tous les atomes.');
+}
 rxns.forEach((r,i)=>{const o=document.createElement('option');o.value=i;o.textContent=r[0];$('#reaction-select').append(o)});$('#reaction-select').addEventListener('change',drawReaction);
 function redrawNewViews(){if(state.view==='matter')drawAtom();if(state.view==='light'){updateLight();drawRefraction();drawLens()}if(state.view==='chemistry')drawMolecule()}
 window.addEventListener('orientationchange',()=>requestAnimationFrame(redrawNewViews));
