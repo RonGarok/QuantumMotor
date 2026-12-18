@@ -84,7 +84,8 @@ Technologies : JavaScript ES modules, Three.js, WebGL, HTML et CSS.
 - [x] Mesures et histogrammes de résultats
 - [x] Sphère de Bloch 3D
 - [ ] Tests numériques automatisés (conservation de norme, matrices unitaires, états de Bell)
-- [ ] États mixtes et matrice densité
+- [x] Matrice densité réduite d’un qubit et indicateurs de mélange
+- [ ] États mixtes complets et simulation générale de matrices densité
 - [ ] Modèles de bruit et décohérence
 - [ ] Algorithmes quantiques guidés
 - [ ] Potentiels 2D et visualisation de fonctions d'onde avancées
