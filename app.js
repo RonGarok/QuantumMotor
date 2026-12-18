@@ -1,4 +1,6 @@
-import * as THREE from 'three';
+let THREE = null;
+try { THREE = await import('three'); }
+catch (error) { console.warn('Three.js indisponible : les vues 3D seront désactivées.', error); }
 
 const $ = (s, root=document) => root.querySelector(s);
 const $$ = (s, root=document) => [...root.querySelectorAll(s)];
@@ -219,7 +221,7 @@ $('#orbit-run').onclick=simulateOrbit;
 window.addEventListener('resize',()=>{if(state.view==='classical'){simulateOscillator();simulateOrbit()}});
 
 /* Three.js rendering */
-function makeScene(containerId){const el=$('#'+containerId);if(!el)return null;const scene=new THREE.Scene();const camera=new THREE.PerspectiveCamera(42,1,.1,100);let renderer;try{renderer=new THREE.WebGLRenderer({antialias:true,alpha:true})}catch(error){el.innerHTML='<div class="empty-circuit">WebGL indisponible : active l’accélération graphique pour utiliser la visualisation 3D.</div>';return null}renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(el.clientWidth,el.clientHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;el.append(renderer.domElement);scene.add(new THREE.AmbientLight(0x9bc7df,1.8));const light=new THREE.PointLight(0x66e4ed,35);light.position.set(3,5,5);scene.add(light);let frame;const resize=()=>{const w=el.clientWidth,h=el.clientHeight;if(!w||!h)return;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h)};const ro=new ResizeObserver(resize);ro.observe(el);return{el,scene,camera,renderer,resize,ro,render(){renderer.render(scene,camera)},dispose(){ro.disconnect();renderer.dispose();el.innerHTML=''}}}
+function makeScene(containerId){const el=$('#'+containerId);if(!el)return null;if(!THREE){el.innerHTML='<div class="empty-circuit">Bibliothèque 3D indisponible. Les modules de calcul 2D restent utilisables.</div>';return null}const scene=new THREE.Scene();const camera=new THREE.PerspectiveCamera(42,1,.1,100);let renderer;try{renderer=new THREE.WebGLRenderer({antialias:true,alpha:true})}catch(error){el.innerHTML='<div class="empty-circuit">WebGL indisponible : active l’accélération graphique pour utiliser la visualisation 3D.</div>';return null}renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(el.clientWidth,el.clientHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;el.append(renderer.domElement);scene.add(new THREE.AmbientLight(0x9bc7df,1.8));const light=new THREE.PointLight(0x66e4ed,35);light.position.set(3,5,5);scene.add(light);let frame;const resize=()=>{const w=el.clientWidth,h=el.clientHeight;if(!w||!h)return;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h)};const ro=new ResizeObserver(resize);ro.observe(el);return{el,scene,camera,renderer,resize,ro,render(){renderer.render(scene,camera)},dispose(){ro.disconnect();renderer.dispose();el.innerHTML=''}}}
 let wave3D=null,bloch3D=null;
 function setupWave3D(){const s=makeScene('wave-canvas');if(!s)return null;s.camera.position.set(0,5,13);s.camera.lookAt(0,1,0);const grid=new THREE.GridHelper(16,16,0x294253,0x172b3a);grid.position.y=-.15;s.scene.add(grid);const geometry=new THREE.BufferGeometry(),positions=new Float32Array(N*3),colors=new Float32Array(N*3);geometry.setAttribute('position',new THREE.BufferAttribute(positions,3));geometry.setAttribute('color',new THREE.BufferAttribute(colors,3));const line=new THREE.Line(geometry,new THREE.LineBasicMaterial({vertexColors:true}));s.scene.add(line);const potGeo=new THREE.BufferGeometry(),potPos=new Float32Array(N*3);potGeo.setAttribute('position',new THREE.BufferAttribute(potPos,3));const potLine=new THREE.Line(potGeo,new THREE.LineBasicMaterial({color:0x9d82ff,transparent:true,opacity:.8}));s.scene.add(potLine);const fillGeo=new THREE.BufferGeometry(),fillPos=new Float32Array((N-1)*6*3);fillGeo.setAttribute('position',new THREE.BufferAttribute(fillPos,3));const fill=new THREE.Mesh(fillGeo,new THREE.MeshBasicMaterial({color:0x45d9e3,transparent:true,opacity:.12,side:THREE.DoubleSide}));s.scene.add(fill);let drag=false,last=0,rot=0; s.el.addEventListener('pointerdown',e=>{drag=true;last=e.clientX});window.addEventListener('pointerup',()=>drag=false);s.el.addEventListener('pointermove',e=>{if(drag){rot+=(e.clientX-last)*.008;last=e.clientX;line.rotation.y=rot;fill.rotation.y=rot;potLine.rotation.y=rot}});s.update=()=>{const pos=geometry.attributes.position.array,col=geometry.attributes.color.array,pot=potGeo.attributes.position.array,fp=fillGeo.attributes.position.array;const type=$('#potential-type').value;for(let i=0;i<N;i++){const x=XMIN+i*DX,prob=wave.re[i]**2+wave.im[i]**2,ph=phase(c(wave.re[i],wave.im[i]));pos[i*3]=x;pos[i*3+1]=prob*5;pos[i*3+2]=Math.sin(ph)*.3;const hue=.48+ph/(Math.PI*2)*.12;const color=new THREE.Color().setHSL((hue+1)%1,.72,.58);col[i*3]=color.r;col[i*3+1]=color.g;col[i*3+2]=color.b;pot[i*3]=x;pot[i*3+1]=Math.min(potential(x,type),7)*.23;pot[i*3+2]=-.35}for(let i=0;i<N-1;i++){const x1=pos[i*3],y1=pos[i*3+1],x2=pos[(i+1)*3],y2=pos[(i+1)*3+1],j=i*18;fp.set([x1,0,0,x2,0,0,x2,y2,0,x1,0,0,x2,y2,0,x1,y1,0],j)}geometry.attributes.position.needsUpdate=true;geometry.attributes.color.needsUpdate=true;potGeo.attributes.position.needsUpdate=true;fillGeo.attributes.position.needsUpdate=true;geometry.computeBoundingSphere();fillGeo.computeVertexNormals();s.render()};return s}
 function updateBlochVector(){const t=state.bloch.theta,p=state.bloch.phi;$('#theta-value').textContent=t.toFixed(2);$('#phi-value').textContent=p.toFixed(2);$('#z-value').textContent=Math.cos(t).toFixed(2);const a=Math.cos(t/2),b=Math.sin(t/2);const re=b*Math.cos(p),im=b*Math.sin(p);$('#bloch-vector').textContent='|ψ⟩ = '+a.toFixed(3)+'|0⟩ + ('+re.toFixed(3)+(im<0?' − ':' + ')+Math.abs(im).toFixed(3)+'i)|1⟩';}
@@ -229,7 +231,23 @@ $$('.preset').forEach(b=>b.addEventListener('click',()=>setBlochPreset(b.dataset
 function updateBlochSliders(){state.bloch.theta=Number($('#bloch-theta').value)*Math.PI/180;state.bloch.phi=Number($('#bloch-phi').value)*Math.PI/180;$('#bloch-theta-value').textContent=$('#bloch-theta').value+'°';$('#bloch-phi-value').textContent=$('#bloch-phi').value+'°';$$('.preset').forEach(b=>b.classList.remove('active'));updateBlochVector();bloch3D?.update()}
 $('#bloch-theta').addEventListener('input',updateBlochSliders);$('#bloch-phi').addEventListener('input',updateBlochSliders);
 function animate(){requestAnimationFrame(animate);if(wave.running){for(let i=0;i<Number($('#wave-speed').value);i++)solveWaveStep();renderWave();updateWaveMetrics()}}
-function init(){wave3D=setupWave3D();bloch3D=setupBloch3D();$('#renderer-status').textContent=wave3D&&bloch3D?'READY':'FALLBACK';renderCircuit();initWave();setBlochPreset('zero');drawProjectile();simulateOscillator();simulateOrbit();drawAtom();showParticle();updateLight();drawRefraction();drawLens();drawMolecule();drawReaction();animate()}
+function safeInitialize(label,task){
+ try{task();return true}
+ catch(error){console.error('Aether Lab — '+label,error);const status=$('#renderer-status');if(status){status.textContent='PARTIAL';status.title='Erreur dans '+label+' : '+error.message}return false}
+}
+function init(){
+ let ok=true;
+ ok=safeInitialize('visualisation quantique 3D',()=>{wave3D=setupWave3D();bloch3D=setupBloch3D()})&&ok;
+ ok=safeInitialize('circuits quantiques',renderCircuit)&&ok;
+ ok=safeInitialize('simulateur de Schrödinger',initWave)&&ok;
+ ok=safeInitialize('sphère de Bloch',()=>setBlochPreset('zero'))&&ok;
+ ok=safeInitialize('mécanique classique',()=>{drawProjectile();simulateOscillator();simulateOrbit()})&&ok;
+ ok=safeInitialize('atomes et particules',()=>{drawAtom();showParticle()})&&ok;
+ ok=safeInitialize('optique',()=>{updateLight();drawRefraction();drawLens()})&&ok;
+ ok=safeInitialize('molécules et réactions',()=>{drawMolecule();drawReaction()})&&ok;
+ if($('#renderer-status')&&ok)$('#renderer-status').textContent=wave3D&&bloch3D?'READY':'2D READY';
+ animate();
+}
 
 const LIGHT_C=299792458,LIGHT_H=6.62607015e-34,EV_J=1.602176634e-19;
 function waveColor(w){let r=0,g=0,b=0;if(w<440){r=(440-w)/60;b=1}else if(w<490){g=(w-440)/50;b=1}else if(w<510){g=1;b=(510-w)/20}else if(w<580){r=(w-510)/70;g=1}else if(w<645){r=1;g=(645-w)/65}else r=1;const f=w<420?.3+.7*(w-380)/40:w>700?.3+.7*(750-w)/50:1;return [r,g,b].map(v=>Math.round(255*Math.pow(clamp(v*f,0,1),.8)));}
@@ -311,7 +329,7 @@ function drawReaction(){
  $('#reaction-explanation').textContent=r[5]+' '+(balanced?'Bilan atomique vérifié automatiquement.':'Attention : cette équation ne conserve pas tous les atomes.');
 }
 rxns.forEach((r,i)=>{const o=document.createElement('option');o.value=i;o.textContent=r[0];$('#reaction-select').append(o)});$('#reaction-select').addEventListener('change',drawReaction);
-function redrawNewViews(){if(state.view==='matter')drawAtom();if(state.view==='light'){updateLight();drawRefraction();drawLens()}if(state.view==='chemistry')drawMolecule()}
+function redrawNewViews(){if(state.view==='matter')drawAtom();if(state.view==='light'){updateLight();drawRefraction();drawLens()}if(state.view==='chemistry'){drawMolecule();drawReaction()}}
 window.addEventListener('orientationchange',()=>requestAnimationFrame(redrawNewViews));
 window.addEventListener('resize',redrawNewViews);
 
