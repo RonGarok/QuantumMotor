@@ -142,7 +142,44 @@ const atomicSymbols='H He Li Be B C N O F Ne Na Mg Al Si P S Cl Ar K Ca Sc Ti V 
 const commonNames='Hydrogène Hélium Lithium Béryllium Bore Carbone Azote Oxygène Fluor Néon Sodium Magnésium Aluminium Silicium Phosphore Soufre Chlore Argon Potassium Calcium Scandium Titane Vanadium Chrome Manganèse Fer Cobalt Nickel Cuivre Zinc Gallium Germanium Arsenic Sélénium Brome Krypton'.split(' ');
 const orbitals=[[1,0],[2,0],[2,1],[3,0],[3,1],[4,0],[3,2],[4,1],[5,0],[4,2],[5,1],[6,0],[4,3],[5,2],[6,1],[7,0],[5,3],[6,2],[7,1]];
 function shellCounts(e){const a=Array(7).fill(0);let n=e;for(const [s,l] of orbitals){const k=Math.min(n,2*(2*l+1));a[s-1]+=k;n-=k;if(n<=0)break;}return a.filter((v,i,b)=>v||b.slice(i+1).some(Boolean));}
-function drawAtom(){const z=+$('#element-select').value+1,charge=+$('#ion-charge').value,e=Math.max(0,z-charge),shells=shellCounts(e),c=$('#atom-canvas');if(!c||!c.getBoundingClientRect().width)return;const r=c.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2),w=Math.max(250,r.width),h=250;c.width=w*d;c.height=h*d;const x=c.getContext('2d');x.scale(d,d);x.clearRect(0,0,w,h);const cx=w/2,cy=h/2,mr=Math.min(w*.42,105);shells.forEach((n,i)=>{const rad=mr*(i+1)/shells.length;x.beginPath();x.arc(cx,cy,rad,0,Math.PI*2);x.strokeStyle='#29465a';x.stroke();for(let j=0;j<n;j++){const a=2*Math.PI*j/n;x.beginPath();x.arc(cx+rad*Math.cos(a),cy+rad*Math.sin(a),3,0,Math.PI*2);x.fillStyle='#69e3e7';x.fill();}});x.beginPath();x.arc(cx,cy,Math.max(12,Math.min(23,7+Math.sqrt(z)*1.5)),0,Math.PI*2);x.fillStyle='#aa8bff';x.fill();x.fillStyle='#080b12';x.font='bold 11px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(atomicSymbols[z-1],cx,cy);const name=commonNames[z-1]||('Élément '+z);$('#atom-facts').innerHTML='<div><small>ATOMIC NUMBER Z</small><strong>'+z+'</strong></div><div><small>PROTONS</small><strong>'+z+'</strong></div><div><small>ELECTRONS</small><strong>'+e+'</strong></div><div><small>SHELL POPULATION</small><strong>'+shells.join(' · ')+'</strong></div><div><small>ELEMENT</small><strong>'+name+' ('+atomicSymbols[z-1]+')</strong></div>';$('#ion-result').textContent=(charge===0?'Atome neutre':'Ion')+' : '+z+' protons, '+e+' électrons, charge '+(charge>0?'+':'')+charge+'.';}
+function drawAtom(){
+ const z=+$('#element-select').value+1,charge=+$('#ion-charge').value,e=Math.max(0,z-charge),shells=shellCounts(e),canvas=$('#atom-canvas');
+ if(!canvas||!canvas.getBoundingClientRect().width)return;
+ const rect=canvas.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2),w=Math.max(250,rect.width),h=250;
+ canvas.width=w*d;canvas.height=h*d;
+ const ctx=canvas.getContext('2d');ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,w,h);
+ const names=['K','L','M','N','O','P','Q'],cx=Math.min(w*.36,115),cy=h/2,maxR=Math.min(w*.29,82),step=maxR/Math.max(shells.length,1);
+ // Chaque cercle représente une couche principale n ; les points sont les électrons.
+ shells.forEach((count,i)=>{
+   const radius=step*(i+1);
+   ctx.beginPath();ctx.arc(cx,cy,radius,0,Math.PI*2);
+   ctx.strokeStyle='#9bb4c9';ctx.lineWidth=1.35;ctx.stroke();
+   const phase=-Math.PI/2+i*.23;
+   for(let k=0;k<count;k++){
+     const angle=phase+2*Math.PI*k/count,ex=cx+radius*Math.cos(angle),ey=cy+radius*Math.sin(angle);
+     ctx.beginPath();ctx.arc(ex,ey,3.8,0,Math.PI*2);
+     ctx.fillStyle='#087e9b';ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=1;ctx.stroke();
+   }
+ });
+ const nucleusR=Math.max(15,Math.min(23,9+Math.sqrt(z)*1.25));
+ ctx.beginPath();ctx.arc(cx,cy,nucleusR,0,Math.PI*2);ctx.fillStyle='#7857bd';ctx.fill();
+ ctx.fillStyle='#fff';ctx.font='bold 12px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(atomicSymbols[z-1],cx,cy);
+ // Légende latérale : nom de la couche et nombre d'électrons qu'elle contient.
+ const lx=Math.min(cx+maxR+14,w-96);
+ ctx.textAlign='left';ctx.textBaseline='middle';
+ ctx.fillStyle='#52657d';ctx.font='bold 12px sans-serif';
+ ctx.fillText('COUCHES',lx,24);
+ shells.forEach((count,i)=>{
+   const yy=51+i*25;
+   ctx.fillStyle='#087e9b';ctx.beginPath();ctx.arc(lx+4,yy,3.2,0,Math.PI*2);ctx.fill();
+   ctx.fillStyle='#203650';ctx.font='bold 11px sans-serif';ctx.fillText(names[i]||('n='+ (i+1)),lx+13,yy);
+   ctx.fillStyle='#52657d';ctx.font='11px sans-serif';ctx.fillText(count+' e⁻',lx+43,yy);
+ });
+ ctx.fillStyle='#718096';ctx.font='9px sans-serif';ctx.fillText('Noyau : '+z+' p⁺',lx,Math.min(h-13,55+shells.length*25));
+ const name=commonNames[z-1]||('Élément '+z);
+ $('#atom-facts').innerHTML='<div><small>NUMÉRO ATOMIQUE Z</small><strong>'+z+'</strong></div><div><small>PROTONS DANS LE NOYAU</small><strong>'+z+'</strong></div><div><small>ÉLECTRONS</small><strong>'+e+'</strong></div><div><small>RÉPARTITION PAR COUCHE (K → Q)</small><strong>'+shells.join(' · ')+'</strong></div><div><small>ÉLÉMENT</small><strong>'+name+' ('+atomicSymbols[z-1]+')</strong></div>';
+ $('#ion-result').textContent=(charge===0?'Atome neutre':'Ion')+' : '+z+' protons, '+e+' électrons, charge '+(charge>0?'+':'')+charge+'. Les points bleus représentent les électrons sur les couches K, L, M…';
+}
 atomicSymbols.forEach((s,i)=>{const o=document.createElement('option');o.value=i;o.textContent=(i+1)+' · '+s+(commonNames[i]?' — '+commonNames[i]:'');$('#element-select').append(o)});
 $('#element-select').addEventListener('change',drawAtom);$('#ion-charge').addEventListener('change',drawAtom);
 const particles=[
