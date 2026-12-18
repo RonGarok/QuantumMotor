@@ -3,3 +3,28 @@
 .advanced-panel{margin-top:14px}.advanced-intro,.density-note{color:#8192a5;font-size:10px;line-height:1.75}.advanced-controls{display:grid;grid-template-columns:minmax(120px,1fr) minmax(180px,2fr) auto;gap:14px;align-items:end}.advanced-controls .field-label{margin:0}.advanced-controls .range-field{margin:0}.preset-circuits,.circuit-io{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.circuit-io{padding-top:13px;border-top:1px solid var(--line)}.density-output{margin-top:16px;padding:14px;background:#0a111b;border:1px solid #1e2b3a;border-radius:5px;color:#a9bacb;font-size:10px}.density-matrix{display:flex;align-items:center;gap:13px}.matrix-label{font:18px Georgia;color:var(--cyan)}.matrix-grid{display:grid;grid-template-columns:repeat(2,minmax(130px,1fr));gap:7px}.matrix-grid span{padding:10px;background:#121d2a;border:1px solid #253548;border-radius:3px;font:11px "DM Mono";color:#b9e8e8}.density-metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}.density-metrics div{padding:10px;background:#111b28;border:1px solid #253548;border-radius:4px;min-width:0}.density-metrics small{display:block;color:#75899e;font:8px "DM Mono";margin-bottom:7px}.density-metrics strong{font:11px "DM Mono";color:var(--cyan);overflow-wrap:anywhere}.density-class{margin-top:12px;color:var(--green);font:9px "DM Mono";letter-spacing:.7px}@media(max-width:850px){.advanced-controls{grid-template-columns:1fr}.density-metrics{grid-template-columns:1fr}.matrix-grid{grid-template-columns:repeat(2,minmax(90px,1fr))}}
 
 .grover-controls{display:grid;grid-template-columns:minmax(150px,1fr) auto;gap:12px;align-items:end;max-width:480px}.grover-controls .field-label{margin:0}.grover-controls .primary-btn{white-space:nowrap}@media(max-width:600px){.grover-controls{grid-template-columns:1fr}}
+
+/* Classical mechanics and matter explorer */
+.physics-canvas{display:block;width:100%;height:330px;margin-top:14px;background:#09121d;border:1px solid #1e3040;border-radius:5px}
+.matter-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.atom-stage{height:250px;margin-top:12px;background:radial-gradient(ellipse,#102330,#09111b 70%);border:1px solid #1e3040;border-radius:5px;overflow:hidden}
+.atom-stage canvas{width:100%;height:100%}
+.atom-facts,.particle-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+.atom-facts div,.particle-facts div{background:#0a111b;border:1px solid #1e2b3a;border-radius:4px;padding:10px;min-width:0}
+.atom-facts small,.particle-facts small{display:block;color:#75899e;font:8px 'DM Mono';margin-bottom:6px}
+.atom-facts strong,.particle-facts strong{font:11px 'DM Mono';color:var(--cyan);overflow-wrap:anywhere}
+.ion-controls{margin-top:16px;padding-top:12px;border-top:1px solid var(--line)}
+.particle-display{display:flex;align-items:center;gap:15px;margin:20px 0;padding:16px;background:#0a111b;border:1px solid #1e2b3a;border-radius:5px}
+.particle-symbol{width:64px;height:64px;display:grid;place-items:center;border-radius:50%;background:#172d3a;border:1px solid #477c8a;color:var(--cyan);font:28px Georgia}
+.particle-display h3{margin:0 0 5px}.particle-display p{margin:0;font-size:10px}
+.matter-subhead{margin-top:22px}
+.hadron-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.hadron-grid div{padding:12px;background:#0a111b;border:1px solid #1e2b3a;border-radius:4px}
+.hadron-grid strong,.hadron-grid span,.hadron-grid small{display:block}
+.hadron-grid strong{font-size:10px}.hadron-grid span{font:18px Georgia;color:var(--cyan);margin:7px 0}.hadron-grid small{font-size:8px;color:#8293a5}
+.interaction-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-top:15px}
+.interaction-grid div{padding:13px;background:#0a111b;border:1px solid #1e2b3a;border-radius:4px}
+.interaction-grid b,.interaction-grid strong{display:block}.interaction-grid b{font-size:11px}.interaction-grid strong{font:9px 'DM Mono';color:var(--cyan);margin:9px 0}
+.interaction-grid p{font-size:9px;line-height:1.6;color:#8495a9;margin:0}
+@media(max-width:900px){.matter-grid{grid-template-columns:1fr}.interaction-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:600px){.physics-canvas{height:260px}.interaction-grid{grid-template-columns:1fr}.hadron-grid{grid-template-columns:1fr}.atom-facts,.particle-facts{grid-template-columns:1fr}}
