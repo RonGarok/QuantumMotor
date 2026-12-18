@@ -85,6 +85,12 @@ Le modèle suppose un projectile ponctuel, une section efficace fixe, aucun vent
 
 Les couches affichées ne sont pas des orbites réelles et ne remplacent pas les orbitales quantiques. Les noms complets des éléments lourds ne sont pas encore tous renseignés dans le catalogue. Les masses des particules sont arrondies ; les masses des neutrinos ne sont pas indiquées comme des valeurs exactes.
 
+Compléments de mécanique classique :
+- Oscillateur harmonique amorti masse-ressort, intégration RK4 et période propre.
+- Dynamique orbitale gravitationnelle à deux corps avec intégrateur de Verlet et énergie spécifique.
+
+L'oscillateur utilise un ressort linéaire et un amortissement visqueux. Le calcul orbital traite un corps test autour d'un centre fixe avec un paramètre gravitationnel réglable ; il ne modélise pas les perturbations multi-corps.
+
 ## Architecture
 
 | Fichier | Rôle |
