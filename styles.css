@@ -52,3 +52,7 @@
 .status-row{border-color:#e4ebf2}
 .info-panel p,.theory-card p,.explanation p{color:#61738a}
 .nav-item:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #087e9b;outline-offset:2px}
+
+/* Atomic shell diagram: clear Bohr-style layer view */
+.atom-stage{background:radial-gradient(ellipse at 38% 50%,#edf6fb,#f8fbfd 72%);border-color:#dce5ef}
+.atom-stage canvas{display:block}
