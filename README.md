@@ -1,8 +1,8 @@
-# QuantumMotor
+# Aether Lab
 
-**QuantumMotor** est un laboratoire web interactif de physique et d'informatique quantiques. Il fonctionne directement dans un navigateur moderne, sans serveur applicatif.
+**Aether Lab** est un laboratoire web interactif de physique et d'informatique quantiques. Il fonctionne directement dans un navigateur moderne, sans serveur applicatif.
 
-> Les calculs sont des simulations numériques exécutées sur un ordinateur classique. QuantumMotor ne pilote pas de matériel quantique réel.
+> Les calculs sont des simulations numériques exécutées sur un ordinateur classique. Aether Lab ne pilote pas de matériel quantique réel.
 
 ## Démarrer
 
@@ -131,3 +131,11 @@ Technologies : JavaScript ES modules, Three.js, WebGL, HTML et CSS.
 ## Licence
 
 Aucune licence open source n'est déclarée pour le moment. Tous droits réservés par défaut tant qu'une licence n'est pas ajoutée au dépôt.
+
+
+## Aether Lab 0.3 — optique et chimie
+- Optique : spectre visible, énergie des photons avec E = hc/λ, réfraction de Snell-Descartes et lentille mince.
+- Molécules : modèles schématiques de H₂O, CO₂, CH₄, NH₃, O₂, éthanol, glucose et NaCl.
+- Réactions : bibliothèque d'équations équilibrées avec comptage des atomes avant/après.
+- Interface : identité Aether Lab, thème clair, navigation mobile horizontale et accès direct aux modules.
+Les schémas sont pédagogiques. Les réactions proposées sont prédéfinies ; l'application n'équilibre pas automatiquement toute équation arbitraire.
